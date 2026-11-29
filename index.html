@@ -48,7 +48,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background-color: #09090B;
+      background-color: #000000;
       color: #FAFAFA;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       font-variant-numeric: tabular-nums;
@@ -60,7 +60,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 去除数字输入框默认增减箭头 */
+    /* 去除数字输入框默认上下箭头 */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -70,7 +70,7 @@
       -moz-appearance: textfield;
     }
 
-    /* 原生感安全区适配 */
+    /* 安全区适配 */
     .safe-pt {
       padding-top: calc(12px + var(--safe-top));
     }
@@ -81,16 +81,16 @@
       padding-bottom: calc(20px + var(--safe-bottom));
     }
 
-    /* 克制的抽屉上滑过渡 */
+    /* 抽屉上滑过渡 */
     @keyframes slideUp {
-      from { transform: translateY(24px); opacity: 0; }
+      from { transform: translateY(20px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
     .sheet-animate {
-      animation: slideUp 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      animation: slideUp 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     }
 
-    /* 隐藏滚动条保持克制视觉 */
+    /* 隐藏滚动条 */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -100,22 +100,21 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-[#000000]">
+<body class="bg-black text-[#FAFAFA] min-h-screen m-0 p-0">
 
-  <!-- 移动端主容器：桌面端居中 430px 模拟原生 App，手机端 100% 铺满 -->
-  <div id="app-shell" class="relative w-full max-w-[430px] min-h-screen bg-base flex flex-col sm:border-x sm:border-borderSubtle">
+  <!-- ==================== 主应用容器（仅包含 header / main / nav 三个直接子元素） ==================== -->
+  <div id="app-shell" class="mx-auto w-full max-w-[430px] min-h-screen bg-[#09090B] flex flex-col relative sm:border-x sm:border-[#27272A]">
 
-    <!-- ==================== 1. 常驻顶部栏 ==================== -->
-    <header class="sticky top-0 z-30 bg-base/95 backdrop-blur-md border-b border-borderSubtle px-4 safe-pt pb-3 flex items-center justify-between">
+    <!-- 1. 顶部状态栏 -->
+    <header class="sticky top-0 z-30 bg-[#09090B]/95 backdrop-blur-md border-b border-[#27272A] px-4 safe-pt pb-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="text-[17px] font-semibold tracking-tight text-textPrimary">STEADY</span>
-        <button type="button" onclick="switchTab('sync')" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-card border border-borderSubtle text-[11px] text-textSecondary active:opacity-70 transition-opacity">
+        <button type="button" onclick="switchTab('sync')" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-card border border-borderSubtle text-[11px] text-textSecondary active:opacity-70 transition-opacity">
           <span id="header-sync-dot" class="w-1.5 h-1.5 rounded-full bg-textMuted"></span>
           <span id="header-sync-text">仅本地</span>
         </button>
       </div>
 
-      <!-- 体重胶囊：随时点击修改，永不在打卡时强制填写 -->
       <button type="button" onclick="openBodyWeightModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-card border border-borderSubtle text-[12px] text-textSecondary active:bg-elevated transition-colors">
         <span class="text-textMuted">体重</span>
         <span id="header-bw-val" class="text-textPrimary font-medium tabular">--</span>
@@ -123,27 +122,19 @@
       </button>
     </header>
 
-    <!-- 顶部极简 Toast 提示（替代 alert） -->
-    <div id="toast-bar" class="pointer-events-none fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[398px] opacity-0 -translate-y-2 transition-all duration-150">
-      <div class="bg-elevated border border-borderSubtle rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
-        <span id="toast-dot" class="w-2 h-2 rounded-full bg-accentEmerald shrink-0"></span>
-        <span id="toast-msg" class="text-[13px] text-textPrimary font-medium truncate">已保存</span>
-      </div>
-    </div>
-
-    <!-- ==================== 主内容区域 ==================== -->
-    <main id="main-scroll" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 no-scrollbar">
+    <!-- 2. 主内容区（4 个 Tab 视图） -->
+    <main class="flex-1 px-4 pt-4 pb-28">
 
       <!-- ==================== TAB 1: 记录 ==================== -->
       <div id="view-record" class="space-y-4">
 
-        <!-- 1. 零焦虑状态结论卡（人话翻译官） -->
+        <!-- 零焦虑状态结论卡 -->
         <section class="bg-card border border-borderSubtle rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <span id="verdict-tag" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-accentAmber/15 text-accentAmber">
               随时重启
             </span>
-            <span id="verdict-time-hint" class="text-[11px] text-textMuted tabular">暂无记录</span>
+            <span id="verdict-time-hint" class="text-[11px] text-textMuted tabular">尚无记录</span>
           </div>
 
           <h1 id="verdict-title" class="text-[17px] font-semibold text-textPrimary leading-snug tracking-tight">
@@ -154,12 +145,12 @@
           </p>
 
           <div class="mt-3.5 pt-3 border-t border-borderSubtle flex items-center justify-between text-[12px] text-textMuted tabular">
-            <span>今日剂量：<strong id="verdict-today-dose" class="text-textPrimary font-medium">0.00</strong></span>
+            <span>今日剂量：<strong id="verdict-today-dose" class="text-textPrimary font-medium">0.00 / 0.90</strong></span>
             <span>近7天有效天：<strong id="verdict-active-days" class="text-textPrimary font-medium">0天</strong></span>
           </div>
         </section>
 
-        <!-- 2. 近 7 天累计剂量槽（滚动统计，零点不清零） -->
+        <!-- 近 7 天累计剂量槽 -->
         <section class="bg-card border border-borderSubtle rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-2">
@@ -173,12 +164,10 @@
             </div>
           </div>
 
-          <!-- 10 段平铺矩形进度条（无发光） -->
-          <div id="dose-segments" class="grid grid-cols-10 gap-1 mb-3.5">
-            <!-- JS 动态渲染 -->
-          </div>
+          <!-- 10 段平铺进度条 -->
+          <div id="dose-segments" class="grid grid-cols-10 gap-1 mb-3.5"></div>
 
-          <!-- 近 7 天三列真实数据汇总 -->
+          <!-- 近 7 天真实汇总 -->
           <div class="grid grid-cols-3 gap-2 pt-3 border-t border-borderSubtle">
             <div>
               <div class="text-[11px] text-textMuted">有氧时长 (分)</div>
@@ -195,26 +184,24 @@
           </div>
         </section>
 
-        <!-- 3. 有氧与时长项目 -->
+        <!-- 有氧与时长项目 + 自定义项目 -->
         <section>
           <div class="flex items-center justify-between mb-2 px-0.5">
             <h2 class="text-[12px] font-medium text-textMuted">有氧与时长项目</h2>
-            <span class="text-[11px] text-textMuted">点击事后记一笔</span>
+            <button type="button" onclick="openManageItemsSheet()" class="px-2.5 py-1 rounded-lg bg-card border border-borderSubtle text-[11px] font-medium text-textSecondary active:bg-elevated transition-colors">
+              管理项目
+            </button>
           </div>
-          <div id="cardio-grid" class="grid grid-cols-2 gap-2">
-            <!-- JS 渲染默认有氧项 + 自定义项目 + 添加按钮 -->
-          </div>
+          <div id="cardio-grid" class="grid grid-cols-2 gap-2"></div>
         </section>
 
-        <!-- 4. 8 大固定跨店力量动作方向（2列 × 4行） -->
+        <!-- 8 大固定力量动作方向 -->
         <section>
           <div class="flex items-center justify-between mb-2 px-0.5">
             <h2 class="text-[12px] font-medium text-textMuted">力量动作 · 按发力方向</h2>
             <span class="text-[11px] text-textMuted">全分店通用</span>
           </div>
-          <div id="strength-grid" class="grid grid-cols-2 gap-2">
-            <!-- JS 渲染 8 大发力方向卡片 -->
-          </div>
+          <div id="strength-grid" class="grid grid-cols-2 gap-2"></div>
         </section>
 
       </div>
@@ -223,15 +210,11 @@
       <div id="view-benchmarks" class="hidden space-y-4">
         <div class="px-0.5">
           <h1 class="text-[17px] font-semibold text-textPrimary">真实能力上限</h1>
-          <p class="text-[12px] text-textMuted mt-0.5">基于已保存记录自动提取，点击任意行可直接记录该动作。</p>
+          <p class="text-[12px] text-textMuted mt-0.5">基于已保存记录自动提取，点击任意行可直接记录。</p>
         </div>
 
-        <!-- 8 大力量动作历史最佳 -->
-        <section id="benchmark-strength-list" class="bg-card border border-borderSubtle rounded-2xl divide-y divide-borderSubtle overflow-hidden">
-          <!-- JS 动态渲染 -->
-        </section>
+        <section id="benchmark-strength-list" class="bg-card border border-borderSubtle rounded-2xl divide-y divide-borderSubtle overflow-hidden"></section>
 
-        <!-- 有氧统计概览 -->
         <section class="bg-card border border-borderSubtle rounded-2xl p-4">
           <h2 class="text-[13px] font-medium text-textPrimary mb-3">有氧统计概览</h2>
           <div class="grid grid-cols-3 gap-2">
@@ -262,28 +245,26 @@
         <div class="flex items-end justify-between px-0.5">
           <div>
             <h1 class="text-[17px] font-semibold text-textPrimary">训练明细</h1>
-            <p class="text-[12px] text-textMuted mt-0.5">按凌晨 04:00 划分自然日，深夜记录不割裂。</p>
+            <p class="text-[12px] text-textMuted mt-0.5">按凌晨 04:00 划分自然日，支持随时编辑或删除。</p>
           </div>
           <span id="history-total-count" class="text-[12px] text-textMuted tabular">共 0 条</span>
         </div>
 
-        <div id="history-feed" class="space-y-4">
-          <!-- JS 动态渲染按日期分组的记录 -->
-        </div>
+        <div id="history-feed" class="space-y-4"></div>
       </div>
 
-      <!-- ==================== TAB 4: 同步与设置 ==================== -->
+      <!-- ==================== TAB 4: 同步 ==================== -->
       <div id="view-sync" class="hidden space-y-4">
         <div class="px-0.5">
           <h1 class="text-[17px] font-semibold text-textPrimary">参数与云同步</h1>
-          <p class="text-[12px] text-textMuted mt-0.5">本地优先存储，绑定 Google 表格后换手机一键恢复。</p>
+          <p class="text-[12px] text-textMuted mt-0.5">本地优先存储，绑定 Google 表格后换设备一键恢复。</p>
         </div>
 
         <!-- 1. 基础参数设置 -->
         <section class="bg-card border border-borderSubtle rounded-2xl p-4 space-y-4">
           <h2 class="text-[13px] font-medium text-textPrimary">基础参数设置</h2>
 
-          <!-- 体重输入 -->
+          <!-- 体重 -->
           <div class="flex items-center justify-between gap-3">
             <div>
               <div class="text-[14px] text-textPrimary">当前体重 (kg)</div>
@@ -302,17 +283,17 @@
             <div class="flex items-center justify-between gap-3">
               <div>
                 <div class="text-[14px] text-textPrimary">近 7 天目标剂量</div>
-                <div class="text-[11px] text-textMuted mt-0.5">满额后状态卡自动亮起「底盘已稳」</div>
+                <div class="text-[11px] text-textMuted mt-0.5">可调范围 1.0 – 25.0（步进 0.5）</div>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="adjustWeeklyTarget(-0.5)" class="w-9 h-9 rounded-xl bg-elevated border border-borderSubtle text-[16px] font-medium text-textPrimary active:opacity-70">-</button>
-                <span id="setting-target-val" class="w-10 text-center text-[15px] font-semibold text-textPrimary tabular">4.5</span>
+                <span id="setting-target-val" class="w-11 text-center text-[15px] font-semibold text-textPrimary tabular">4.5</span>
                 <button type="button" onclick="adjustWeeklyTarget(0.5)" class="w-9 h-9 rounded-xl bg-elevated border border-borderSubtle text-[16px] font-medium text-textPrimary active:opacity-70">+</button>
               </div>
             </div>
-            <p class="mt-2.5 text-[11px] text-textMuted leading-relaxed bg-elevated/60 border border-borderSubtle rounded-xl px-3 py-2">
-              参考：3次10分钟跑(1.5) + 1次30分钟跑(1.0) + 2次力量(2.0) = 4.5
-            </p>
+            <div id="setting-threshold-hint" class="mt-2.5 text-[11px] text-textSecondary leading-relaxed bg-elevated/60 border border-borderSubtle rounded-xl px-3 py-2 tabular">
+              当前自动换算：每日参考线 0.90 · 高负荷恢复线 1.40
+            </div>
           </div>
         </section>
 
@@ -340,7 +321,7 @@
             </button>
           </div>
 
-          <!-- 折叠部署指南与完整 Code.gs -->
+          <!-- 折叠部署步骤与 Code.gs -->
           <details class="rounded-xl bg-elevated/50 border border-borderSubtle overflow-hidden">
             <summary class="px-3.5 py-3 text-[12px] font-medium text-textSecondary cursor-pointer select-none flex items-center justify-between">
               <span>查看部署步骤与 Code.gs 代码</span>
@@ -349,7 +330,7 @@
             <div class="px-3.5 pb-3.5 pt-2.5 border-t border-borderSubtle space-y-3 text-[12px] text-textSecondary">
               <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
                 <li>在 Google 云端硬盘新建一个空白 <strong class="text-textPrimary font-medium">Google 表格</strong>。</li>
-                <li>点击顶部菜单 <strong class="text-textPrimary font-medium">扩展程序 → Apps Script</strong>，删除原有代码，粘贴下方完整脚本并保存。</li>
+                <li>点击顶部菜单 <strong class="text-textPrimary font-medium">扩展程序 → Apps Script</strong>，清空原有代码，粘贴下方完整脚本并保存。</li>
                 <li>点击右上角 <strong class="text-textPrimary font-medium">部署 → 新建部署</strong>，类型选 <strong class="text-textPrimary font-medium">Web 应用</strong>，执行身份选「我」，谁可以访问选 <strong class="text-textPrimary font-medium">「任何人」</strong>。</li>
                 <li>授权完成后，复制生成的 <code class="text-accentEmerald">/exec</code> 链接粘贴到上方并点击保存。</li>
               </ol>
@@ -382,7 +363,7 @@
 
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" onclick="requestLoadDemoData()" class="py-2.5 px-3 rounded-xl bg-elevated border border-borderSubtle text-[12px] font-medium text-accentEmerald active:opacity-70">
-              载入 7 天模拟数据体验
+              载入 7 天模拟数据
             </button>
             <button type="button" onclick="requestClearAllData()" class="py-2.5 px-3 rounded-xl bg-elevated border border-borderSubtle text-[12px] font-medium text-accentRed active:opacity-70">
               清空全部本地数据
@@ -400,11 +381,11 @@
             </div>
             <div class="flex items-start gap-2.5">
               <span class="text-textMuted font-semibold tabular">2.</span>
-              <span>点击底部导航栏正中的 <strong class="text-textPrimary font-medium">「分享」按钮</strong>（带向上箭头的方框）。</span>
+              <span>点击底部正中的 <strong class="text-textPrimary font-medium">「分享」按钮</strong>（带向上箭头的方框）。</span>
             </div>
             <div class="flex items-start gap-2.5">
               <span class="text-textMuted font-semibold tabular">3.</span>
-              <span>向上滑动菜单并点击 <strong class="text-textPrimary font-medium">「添加到主屏幕」</strong>，即可全屏独立运行。</span>
+              <span>上滑菜单并点击 <strong class="text-textPrimary font-medium">「添加到主屏幕」</strong>，即可全屏独立运行。</span>
             </div>
           </div>
         </section>
@@ -412,8 +393,8 @@
 
     </main>
 
-    <!-- ==================== 固定 4-Tab 底部导航栏 ==================== -->
-    <nav class="fixed sm:sticky bottom-0 left-0 right-0 z-30 w-full max-w-[430px] mx-auto bg-base/95 backdrop-blur-md border-t border-borderSubtle safe-pb-nav pt-2 px-2">
+    <!-- 3. 固定 4-Tab 底部导航栏 -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-full max-w-[430px] bg-[#09090B]/95 backdrop-blur-md border-t border-[#27272A] pt-2 px-2 safe-pb-nav">
       <div class="grid grid-cols-4 gap-1">
         <button type="button" onclick="switchTab('record')" data-tab="record" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-textPrimary transition-colors">
           <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
@@ -437,225 +418,312 @@
       </div>
     </nav>
 
-    <!-- ==================== 弹窗 1: 1 秒事后记录抽屉 ==================== -->
-    <div id="sheet-logger" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-logger')">
-      <div class="sheet-animate w-full max-w-[430px] bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
-        <!-- 顶部拖拽条与标题 -->
-        <div>
-          <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto mb-3"></div>
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h3 id="log-title" class="text-[17px] font-semibold text-textPrimary">往下拉</h3>
-              <p id="log-subtitle" class="text-[12px] text-textMuted mt-0.5">高位下拉 / 引体</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="btn-delete-custom-item" onclick="requestDeleteCurrentCustomItem()" class="hidden px-2.5 py-1 rounded-lg bg-elevated text-[11px] text-accentRed">删除项</button>
-              <button type="button" onclick="closeSheet('sheet-logger')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm">✕</button>
-            </div>
-          </div>
-        </div>
+  </div>
 
-        <!-- 历史参考信息条（力量动作显示 PR + 上次记录） -->
-        <div id="log-pr-strip" class="hidden grid grid-cols-2 gap-2 bg-base border border-borderSubtle rounded-xl px-3 py-2 text-[11px]">
-          <div>
-            <span class="text-textMuted">历史最佳：</span>
-            <span id="log-pr-text" class="text-textPrimary font-medium tabular">暂无</span>
-          </div>
-          <div class="border-l border-borderSubtle pl-2.5">
-            <span class="text-textMuted">上次记录：</span>
-            <span id="log-last-text" class="text-textSecondary tabular">暂无</span>
-          </div>
-        </div>
+  <!-- ==================== 外部覆盖层（严格位于 #app-shell 外部） ==================== -->
 
-        <!-- 力量 / 次数型输入面板 -->
-        <div id="log-strength-section" class="space-y-3">
-          <!-- 器械负重 vs 自重训练 切换 -->
-          <div id="log-mode-toggle" class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-base border border-borderSubtle">
-            <button type="button" id="btn-mode-weighted" onclick="setStrengthMode(false)" class="py-2 rounded-lg text-[13px] font-medium transition-colors">
-              器械负重
-            </button>
-            <button type="button" id="btn-mode-bodyweight" onclick="setStrengthMode(true)" class="py-2 rounded-lg text-[13px] font-medium transition-colors">
-              自重训练
-            </button>
-          </div>
-
-          <!-- 器械负重输入框 -->
-          <div id="log-weight-row" class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
-            <div>
-              <div class="text-[13px] font-medium text-textPrimary">重量 (kg)</div>
-              <div class="text-[11px] text-textMuted">步进 ±2.5 kg</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="stepField('input-weight', -2.5, 0)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[16px] font-medium text-textPrimary active:opacity-70">-</button>
-              <input id="input-weight" type="number" step="0.5" min="0" value="30" oninput="updateLiveDoseButton()" class="w-16 py-2 rounded-xl bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
-              <button type="button" onclick="stepField('input-weight', 2.5, 0)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[16px] font-medium text-textPrimary active:opacity-70">+</button>
-            </div>
-          </div>
-
-          <!-- 自重模式提示栏 -->
-          <div id="log-bw-notice" class="hidden flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5 text-[12px]">
-            <span id="log-bw-notice-text" class="text-textSecondary">自动关联当前体重 (未设置)</span>
-            <button type="button" onclick="openBodyWeightModal()" class="text-accentSky font-medium shrink-0 ml-2">去设置</button>
-          </div>
-
-          <!-- 每组次数 & 完成组数 -->
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-base border border-borderSubtle rounded-xl p-3">
-              <div class="text-[12px] text-textSecondary mb-2">每组次数</div>
-              <div class="flex items-center justify-between gap-1">
-                <button type="button" onclick="stepField('input-reps', -1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">-</button>
-                <input id="input-reps" type="number" min="1" value="10" oninput="updateLiveDoseButton()" class="w-12 py-1.5 rounded-lg bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
-                <button type="button" onclick="stepField('input-reps', 1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">+</button>
-              </div>
-            </div>
-
-            <div class="bg-base border border-borderSubtle rounded-xl p-3">
-              <div class="text-[12px] text-textSecondary mb-2">完成组数</div>
-              <div class="flex items-center justify-between gap-1">
-                <button type="button" onclick="stepField('input-sets', -1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">-</button>
-                <input id="input-sets" type="number" min="1" value="3" oninput="updateLiveDoseButton()" class="w-12 py-1.5 rounded-lg bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
-                <button type="button" onclick="stepField('input-sets', 1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">+</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 有氧 / 时长型输入面板 -->
-        <div id="log-duration-section" class="hidden space-y-3">
-          <div class="grid grid-cols-5 gap-1.5">
-            <button type="button" onclick="setDurationChip(10)" data-min="10" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">10分</button>
-            <button type="button" onclick="setDurationChip(20)" data-min="20" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">20分</button>
-            <button type="button" onclick="setDurationChip(30)" data-min="30" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">30分</button>
-            <button type="button" onclick="setDurationChip(45)" data-min="45" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">45分</button>
-            <button type="button" onclick="setDurationChip(60)" data-min="60" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">60分</button>
-          </div>
-
-          <div class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
-            <div>
-              <div class="text-[13px] font-medium text-textPrimary">实际时长 (分钟)</div>
-              <div class="text-[11px] text-textMuted">按区间折算剂量</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="stepField('input-duration', -5, 1)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-textPrimary active:opacity-70">-5</button>
-              <input id="input-duration" type="number" min="1" value="10" oninput="onDurationManualInput()" class="w-16 py-2 rounded-xl bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
-              <button type="button" onclick="stepField('input-duration', 5, 1)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-textPrimary active:opacity-70">+5</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 可选 3 档体感标签（默认不选，再点取消） -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[12px] text-textSecondary">体感标签 <span class="text-textMuted">(选填，默认不选)</span></span>
-            <span id="effort-mult-hint" class="text-[11px] text-textMuted tabular">×1.00</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" onclick="toggleEffortTag('轻松')" data-effort="轻松" class="effort-btn py-2 rounded-xl bg-base border border-borderSubtle text-[13px] text-textSecondary transition-colors">轻松</button>
-            <button type="button" onclick="toggleEffortTag('刚好')" data-effort="刚好" class="effort-btn py-2 rounded-xl bg-base border border-borderSubtle text-[13px] text-textSecondary transition-colors">刚好</button>
-            <button type="button" onclick="toggleEffortTag('吃力')" data-effort="吃力" class="effort-btn py-2 rounded-xl bg-base border border-borderSubtle text-[13px] text-textSecondary transition-colors">吃力</button>
-          </div>
-        </div>
-
-        <!-- 单行选填备注 -->
-        <div>
-          <input id="input-note" type="text" maxlength="50" placeholder="备注（选填，如：跪姿俯卧撑 / 内夹 / 早一站下车）" class="w-full px-3.5 py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] text-textPrimary placeholder-textMuted focus:outline-none focus:border-textSecondary" />
-        </div>
-
-        <!-- 主保存按钮（实时显示计算剂量） -->
-        <button type="button" id="btn-save-log" onclick="saveWorkoutLog()" class="w-full py-3.5 rounded-xl bg-accentEmerald text-base text-[14px] font-semibold tabular active:opacity-85 transition-opacity">
-          保存记录（+0.26 剂量）
-        </button>
-      </div>
+  <!-- Toast 通知条 -->
+  <div id="toast-bar" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-32px)] max-w-[398px] opacity-0 -translate-y-2 transition-all duration-150">
+    <div class="bg-elevated border border-borderSubtle rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-lg">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-accentEmerald shrink-0"></span>
+      <span id="toast-msg" class="text-[13px] text-textPrimary font-medium truncate">已保存</span>
     </div>
+  </div>
 
-    <!-- ==================== 弹窗 2: 添加自定义项目 ==================== -->
-    <div id="sheet-custom" class="hidden fixed inset-0 z-40 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-custom')">
-      <div class="sheet-animate w-full max-w-[430px] bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
-        <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto"></div>
-        <div class="flex items-center justify-between">
-          <h3 class="text-[16px] font-semibold text-textPrimary">添加自定义项目</h3>
-          <button type="button" onclick="closeSheet('sheet-custom')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm">✕</button>
-        </div>
-
-        <div class="space-y-3">
-          <div>
-            <label class="block text-[12px] text-textSecondary mb-1.5">项目名称</label>
-            <input id="custom-name-input" type="text" maxlength="16" placeholder="例如：游泳 / 椭圆机 / 腹肌轮 / 跳绳" class="w-full px-3.5 py-2.5 rounded-xl bg-base border border-borderSubtle text-[14px] text-textPrimary placeholder-textMuted focus:outline-none focus:border-textSecondary" />
+  <!-- 弹窗 1: 事后记录 / 编辑历史明细抽屉 -->
+  <div id="sheet-logger" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-logger')">
+    <div class="sheet-animate w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
+      <div>
+        <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto mb-3"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <h3 id="log-title" class="text-[17px] font-semibold text-textPrimary truncate">往下拉</h3>
+            <p id="log-subtitle" class="text-[12px] text-textMuted mt-0.5 truncate">高位下拉 / 引体</p>
           </div>
-
-          <div>
-            <label class="block text-[12px] text-textSecondary mb-1.5">计量方式</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="custom-type-duration" onclick="setCustomDraftType('duration')" class="py-2.5 rounded-xl bg-elevated border border-textSecondary text-[13px] font-medium text-textPrimary">
-                按时长 (分钟)
-              </button>
-              <button type="button" id="custom-type-reps" onclick="setCustomDraftType('reps')" class="py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] font-medium text-textSecondary">
-                按次数与组数
-              </button>
-            </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-logger-edit-item" onclick="openEditFromLogger()" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-textSecondary active:opacity-70">编辑项</button>
+            <button type="button" onclick="closeSheet('sheet-logger')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm active:opacity-70">✕</button>
           </div>
-
-          <div class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
-            <span id="custom-default-label" class="text-[13px] text-textSecondary">默认时长 (分钟)</span>
-            <input id="custom-default-val" type="number" min="1" value="20" class="w-20 py-1.5 rounded-lg bg-card border border-borderSubtle text-center text-[14px] font-semibold text-textPrimary tabular focus:outline-none" />
-          </div>
-        </div>
-
-        <button type="button" onclick="saveNewCustomItem()" class="w-full py-3.5 rounded-xl bg-textPrimary text-base text-[14px] font-semibold active:opacity-85">
-          确认添加
-        </button>
-      </div>
-    </div>
-
-    <!-- ==================== 弹窗 3: 体重快捷修改弹窗 ==================== -->
-    <div id="sheet-bodyweight" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-bodyweight')">
-      <div class="sheet-animate w-full max-w-[430px] bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
-        <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto"></div>
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-[16px] font-semibold text-textPrimary">记录当前体重</h3>
-            <p class="text-[12px] text-textMuted mt-0.5">仅在你想更新时修改，留空则显示 --</p>
-          </div>
-          <button type="button" onclick="closeSheet('sheet-bodyweight')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm">✕</button>
-        </div>
-
-        <div class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl p-3">
-          <button type="button" onclick="stepBodyWeightDraft(-0.5)" class="w-11 h-11 rounded-xl bg-elevated border border-borderSubtle text-[14px] font-medium text-textPrimary active:opacity-70">-0.5</button>
-          <div class="flex items-baseline gap-1">
-            <input id="modal-bw-input" type="number" step="0.1" min="20" max="250" placeholder="--" class="w-24 text-center text-[22px] font-semibold text-textPrimary bg-transparent tabular focus:outline-none" />
-            <span class="text-[13px] text-textMuted">kg</span>
-          </div>
-          <button type="button" onclick="stepBodyWeightDraft(0.5)" class="w-11 h-11 rounded-xl bg-elevated border border-borderSubtle text-[14px] font-medium text-textPrimary active:opacity-70">+0.5</button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="clearBodyWeight()" class="py-3 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-textSecondary active:opacity-70">留空</button>
-          <button type="button" onclick="saveBodyWeightFromModal()" class="col-span-2 py-3 rounded-xl bg-textPrimary text-base text-[14px] font-semibold active:opacity-85">保存体重</button>
         </div>
       </div>
-    </div>
 
-    <!-- ==================== 弹窗 4: 通用确认框（替代 confirm()） ==================== -->
-    <div id="sheet-confirm" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-confirm')">
-      <div class="sheet-animate w-full max-w-[430px] bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
-        <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto"></div>
-        <div>
-          <h3 id="confirm-title" class="text-[16px] font-semibold text-textPrimary">确认操作</h3>
-          <p id="confirm-desc" class="text-[13px] text-textSecondary mt-1 leading-relaxed">确认执行此操作吗？</p>
+      <!-- 记录时间行（仅编辑历史明细模式显示） -->
+      <div id="log-time-row" class="hidden flex items-center justify-between gap-3 bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
+        <label for="input-log-time" class="text-[13px] font-medium text-textPrimary shrink-0">记录时间</label>
+        <input id="input-log-time" type="datetime-local" style="color-scheme: dark;" class="bg-card border border-borderSubtle rounded-lg px-2.5 py-1.5 text-[12px] text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
+      </div>
+
+      <!-- 历史参考信息条（新增力量动作时显示） -->
+      <div id="log-pr-strip" class="hidden grid grid-cols-2 gap-2 bg-base border border-borderSubtle rounded-xl px-3 py-2 text-[11px]">
+        <div class="truncate">
+          <span class="text-textMuted">历史最佳：</span>
+          <span id="log-pr-text" class="text-textPrimary font-medium tabular">暂无</span>
         </div>
+        <div class="border-l border-borderSubtle pl-2.5 truncate">
+          <span class="text-textMuted">上次记录：</span>
+          <span id="log-last-text" class="text-textSecondary tabular">暂无</span>
+        </div>
+      </div>
+
+      <!-- 力量 / 次数型输入面板 -->
+      <div id="log-strength-section" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-base border border-borderSubtle">
+          <button type="button" id="btn-mode-weighted" onclick="setStrengthMode(false)" class="py-2 rounded-lg text-[13px] font-medium transition-colors">
+            器械负重
+          </button>
+          <button type="button" id="btn-mode-bodyweight" onclick="setStrengthMode(true)" class="py-2 rounded-lg text-[13px] font-medium transition-colors">
+            自重训练
+          </button>
+        </div>
+
+        <div id="log-weight-row" class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
+          <div>
+            <div class="text-[13px] font-medium text-textPrimary">重量 (kg)</div>
+            <div class="text-[11px] text-textMuted">步进 ±2.5 kg</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepField('input-weight', -2.5, 0)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[16px] font-medium text-textPrimary active:opacity-70">-</button>
+            <input id="input-weight" type="number" step="0.5" min="0" value="30" oninput="updateLiveDoseButton()" class="w-16 py-2 rounded-xl bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
+            <button type="button" onclick="stepField('input-weight', 2.5, 0)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[16px] font-medium text-textPrimary active:opacity-70">+</button>
+          </div>
+        </div>
+
+        <div id="log-bw-notice" class="hidden flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5 text-[12px]">
+          <span id="log-bw-notice-text" class="text-textSecondary">自动关联当前体重 (未设置)</span>
+          <button type="button" onclick="openBodyWeightModal()" class="text-accentSky font-medium shrink-0 ml-2">去设置</button>
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" onclick="closeSheet('sheet-confirm')" class="py-3 rounded-xl bg-elevated border border-borderSubtle text-[14px] font-medium text-textPrimary active:opacity-70">取消</button>
-          <button type="button" id="confirm-ok-btn" onclick="executeConfirmCallback()" class="py-3 rounded-xl bg-accentRed text-base text-[14px] font-semibold active:opacity-85">确认</button>
+          <div class="bg-base border border-borderSubtle rounded-xl p-3">
+            <div class="text-[12px] text-textSecondary mb-2">每组次数</div>
+            <div class="flex items-center justify-between gap-1">
+              <button type="button" onclick="stepField('input-reps', -1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">-</button>
+              <input id="input-reps" type="number" min="1" value="10" oninput="updateLiveDoseButton()" class="w-12 py-1.5 rounded-lg bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
+              <button type="button" onclick="stepField('input-reps', 1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">+</button>
+            </div>
+          </div>
+
+          <div class="bg-base border border-borderSubtle rounded-xl p-3">
+            <div class="text-[12px] text-textSecondary mb-2">完成组数</div>
+            <div class="flex items-center justify-between gap-1">
+              <button type="button" onclick="stepField('input-sets', -1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">-</button>
+              <input id="input-sets" type="number" min="1" value="3" oninput="updateLiveDoseButton()" class="w-12 py-1.5 rounded-lg bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
+              <button type="button" onclick="stepField('input-sets', 1, 1)" class="w-9 h-9 rounded-lg bg-elevated border border-borderSubtle text-[15px] text-textPrimary active:opacity-70">+</button>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
+      <!-- 有氧 / 时长型输入面板 -->
+      <div id="log-duration-section" class="hidden space-y-3">
+        <div class="grid grid-cols-5 gap-1.5">
+          <button type="button" onclick="setDurationChip(10)" data-min="10" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">10分</button>
+          <button type="button" onclick="setDurationChip(20)" data-min="20" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">20分</button>
+          <button type="button" onclick="setDurationChip(30)" data-min="30" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">30分</button>
+          <button type="button" onclick="setDurationChip(45)" data-min="45" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">45分</button>
+          <button type="button" onclick="setDurationChip(60)" data-min="60" class="dur-chip py-2 rounded-xl bg-base border border-borderSubtle text-[12px] font-medium text-textSecondary tabular active:opacity-70">60分</button>
+        </div>
+
+        <div class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
+          <div>
+            <div class="text-[13px] font-medium text-textPrimary">实际时长 (分钟)</div>
+            <div class="text-[11px] text-textMuted">按区间折算剂量</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="stepField('input-duration', -5, 1)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-textPrimary active:opacity-70">-5</button>
+            <input id="input-duration" type="number" min="1" value="10" oninput="onDurationManualInput()" class="w-16 py-2 rounded-xl bg-card border border-borderSubtle text-center text-[15px] font-semibold text-textPrimary tabular focus:outline-none focus:border-textSecondary" />
+            <button type="button" onclick="stepField('input-duration', 5, 1)" class="w-10 h-10 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-textPrimary active:opacity-70">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 可选 3 档体感标签 -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[12px] text-textSecondary">体感标签 <span class="text-textMuted">(选填，默认不选)</span></span>
+          <span id="effort-mult-hint" class="text-[11px] text-textMuted tabular">×1.00</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="toggleEffortTag('轻松')" data-effort="轻松" class="effort-btn py-2 rounded-xl bg-base border border-borderSubtle text-[13px] text-textSecondary transition-colors">轻松</button>
+          <button type="button" onclick="toggleEffortTag('刚好')" data-effort="刚好" class="effort-btn py-2 rounded-xl bg-base border border-borderSubtle text-[13px] text-textSecondary transition-colors">刚好</button>
+          <button type="button" onclick="toggleEffortTag('吃力')" data-effort="吃力" class="effort-btn py-2 rounded-xl bg-base border border-borderSubtle text-[13px] text-textSecondary transition-colors">吃力</button>
+        </div>
+      </div>
+
+      <!-- 备注 -->
+      <div>
+        <input id="input-note" type="text" maxlength="50" placeholder="备注（选填，如：跪姿俯卧撑 / 内夹 / 早一站下车）" class="w-full px-3.5 py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] text-textPrimary placeholder-textMuted focus:outline-none focus:border-textSecondary" />
+      </div>
+
+      <!-- 主保存按钮 -->
+      <button type="button" id="btn-save-log" onclick="saveWorkoutLog()" class="w-full py-3.5 rounded-xl bg-accentEmerald text-base text-[14px] font-semibold tabular active:opacity-85 transition-opacity">
+        保存记录（+0.26 剂量）
+      </button>
+    </div>
+  </div>
+
+  <!-- 弹窗 2: 添加自定义项目 -->
+  <div id="sheet-custom" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-custom')">
+    <div class="sheet-animate w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
+      <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-[16px] font-semibold text-textPrimary">添加自定义项目</h3>
+        <button type="button" onclick="closeSheet('sheet-custom')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm active:opacity-70">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="custom-name-input" class="block text-[12px] text-textSecondary mb-1.5">项目名称</label>
+          <input id="custom-name-input" type="text" maxlength="16" placeholder="例如：游泳 / 散步 / 战绳 / 跳绳" class="w-full px-3.5 py-2.5 rounded-xl bg-base border border-borderSubtle text-[14px] text-textPrimary placeholder-textMuted focus:outline-none focus:border-textSecondary" />
+        </div>
+
+        <div>
+          <label class="block text-[12px] text-textSecondary mb-1.5">计量方式</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="custom-type-duration" onclick="setCustomDraftType('duration')" class="py-2.5 rounded-xl bg-elevated border border-textSecondary text-[13px] font-medium text-textPrimary">
+              按时长 (分钟)
+            </button>
+            <button type="button" id="custom-type-reps" onclick="setCustomDraftType('reps')" class="py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] font-medium text-textSecondary">
+              按次数与组数
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
+          <span id="custom-default-label" class="text-[13px] text-textSecondary">默认时长 (分钟)</span>
+          <input id="custom-default-val" type="number" min="1" value="20" class="w-20 py-1.5 rounded-lg bg-card border border-borderSubtle text-center text-[14px] font-semibold text-textPrimary tabular focus:outline-none" />
+        </div>
+      </div>
+
+      <button type="button" onclick="saveNewCustomItem()" class="w-full py-3.5 rounded-xl bg-textPrimary text-base text-[14px] font-semibold active:opacity-85">
+        确认添加
+      </button>
+    </div>
+  </div>
+
+  <!-- 弹窗 3: 管理训练项目 -->
+  <div id="sheet-manage-items" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-manage-items')">
+    <div class="sheet-animate w-full max-w-[430px] max-h-[80vh] overflow-y-auto no-scrollbar bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
+      <div>
+        <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto mb-3"></div>
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-[16px] font-semibold text-textPrimary">管理训练项目</h3>
+            <p class="text-[11px] text-textMuted mt-0.5">删除或隐藏项目均不会删除已有训练记录</p>
+          </div>
+          <button type="button" onclick="closeSheet('sheet-manage-items')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm active:opacity-70">✕</button>
+        </div>
+      </div>
+
+      <!-- 列表容器由 JS 动态渲染 -->
+      <div id="manage-items-body" class="space-y-4"></div>
+
+      <!-- 恢复默认项目按钮（仅在存在内置改名或隐藏时显示） -->
+      <button type="button" id="btn-restore-default-items" onclick="requestRestoreDefaultItems()" class="hidden w-full py-3 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-accentSky active:opacity-70">
+        恢复默认项目
+      </button>
+    </div>
+  </div>
+
+  <!-- 弹窗 4: 编辑单个项目 -->
+  <div id="sheet-edit-item" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-edit-item')">
+    <div class="sheet-animate w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
+      <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <h3 id="edit-item-title" class="text-[16px] font-semibold text-textPrimary">编辑项目</h3>
+        <button type="button" onclick="closeSheet('sheet-edit-item')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm active:opacity-70">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="edit-item-name" class="block text-[12px] text-textSecondary mb-1.5">项目名称</label>
+          <input id="edit-item-name" type="text" maxlength="16" class="w-full px-3.5 py-2.5 rounded-xl bg-base border border-borderSubtle text-[14px] text-textPrimary placeholder-textMuted focus:outline-none focus:border-textSecondary" />
+        </div>
+
+        <!-- 内置项目可编辑副标题提示 -->
+        <div id="edit-item-hint-row">
+          <label for="edit-item-hint" class="block text-[12px] text-textSecondary mb-1.5">副标题 / 提示</label>
+          <input id="edit-item-hint" type="text" maxlength="28" placeholder="例如：高位下拉 / 引体" class="w-full px-3.5 py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] text-textPrimary placeholder-textMuted focus:outline-none focus:border-textSecondary" />
+        </div>
+
+        <!-- 自定义项目可编辑计量方式 -->
+        <div id="edit-item-type-row" class="hidden">
+          <label class="block text-[12px] text-textSecondary mb-1.5">计量方式</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="edit-type-duration" onclick="setEditCustomType('duration')" class="py-2.5 rounded-xl bg-elevated border border-textSecondary text-[13px] font-medium text-textPrimary">
+              按时长 (分钟)
+            </button>
+            <button type="button" id="edit-type-reps" onclick="setEditCustomType('reps')" class="py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] font-medium text-textSecondary">
+              按次数与组数
+            </button>
+          </div>
+        </div>
+
+        <!-- 默认值（内置有氧=默认分钟；自定义=默认分钟或默认次数） -->
+        <div id="edit-item-default-row" class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl px-3.5 py-2.5">
+          <span id="edit-item-default-label" class="text-[13px] text-textSecondary">默认时长 (分钟)</span>
+          <input id="edit-item-default-val" type="number" min="1" value="10" class="w-20 py-1.5 rounded-lg bg-card border border-borderSubtle text-center text-[14px] font-semibold text-textPrimary tabular focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <button type="button" onclick="saveEditedItem()" class="w-full py-3.5 rounded-xl bg-textPrimary text-base text-[14px] font-semibold active:opacity-85">
+          保存修改
+        </button>
+        <button type="button" id="btn-edit-item-remove" onclick="requestRemoveEditingItem()" class="w-full py-3 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-accentRed active:opacity-70">
+          删除该项目
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 5: 体重快捷修改弹窗 -->
+  <div id="sheet-bodyweight" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-bodyweight')">
+    <div class="sheet-animate w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
+      <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-[16px] font-semibold text-textPrimary">记录当前体重</h3>
+          <p class="text-[12px] text-textMuted mt-0.5">仅在你想更新时修改，留空则显示 --</p>
+        </div>
+        <button type="button" onclick="closeSheet('sheet-bodyweight')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm active:opacity-70">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between bg-base border border-borderSubtle rounded-xl p-3">
+        <button type="button" onclick="stepBodyWeightDraft(-0.5)" class="w-11 h-11 rounded-xl bg-elevated border border-borderSubtle text-[14px] font-medium text-textPrimary active:opacity-70">-0.5</button>
+        <div class="flex items-baseline gap-1">
+          <input id="modal-bw-input" type="number" step="0.1" min="20" max="250" placeholder="--" class="w-24 text-center text-[22px] font-semibold text-textPrimary bg-transparent tabular focus:outline-none" />
+          <span class="text-[13px] text-textMuted">kg</span>
+        </div>
+        <button type="button" onclick="stepBodyWeightDraft(0.5)" class="w-11 h-11 rounded-xl bg-elevated border border-borderSubtle text-[14px] font-medium text-textPrimary active:opacity-70">+0.5</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="clearBodyWeight()" class="py-3 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-textSecondary active:opacity-70">留空</button>
+        <button type="button" onclick="saveBodyWeightFromModal()" class="col-span-2 py-3 rounded-xl bg-textPrimary text-base text-[14px] font-semibold active:opacity-85">保存体重</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6: 通用确认框（替代 confirm()） -->
+  <div id="sheet-confirm" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end justify-center" onclick="handleBackdropClose(event, 'sheet-confirm')">
+    <div class="sheet-animate w-full max-w-[430px] max-h-[88vh] overflow-y-auto no-scrollbar bg-card border-t border-borderSubtle rounded-t-3xl px-5 pt-4 safe-pb-sheet space-y-4">
+      <div class="w-9 h-1 rounded-full bg-borderSubtle mx-auto"></div>
+      <div>
+        <h3 id="confirm-title" class="text-[16px] font-semibold text-textPrimary">确认操作</h3>
+        <p id="confirm-desc" class="text-[13px] text-textSecondary mt-1 leading-relaxed">确认执行此操作吗？</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeSheet('sheet-confirm')" class="py-3 rounded-xl bg-elevated border border-borderSubtle text-[14px] font-medium text-textPrimary active:opacity-70">取消</button>
+        <button type="button" id="confirm-ok-btn" onclick="executeConfirmCallback()" class="py-3 rounded-xl bg-accentRed text-base text-[14px] font-semibold active:opacity-85">确认</button>
+      </div>
+    </div>
   </div>
 
   <script>
     /**
      * ============================================================================
-     * STEADY — 核心常量、剂量算法、状态判断引擎与 Google 表格双向同步
+     * STEADY — 核心配置、动态剂量判定引擎、项目与明细编辑、Google 表格双向同步
      * ============================================================================
      */
 
@@ -681,7 +749,7 @@
       { id: 'str_other', name: '夹腿 / 其他', hint: '内收外展 / 核心 / 杂项' }
     ];
 
-    // 完整无报错 Google Apps Script 后端代码（支持 Logs 与 Config 双向同步）
+    // Google Apps Script 后端代码（Logs 与 Config 表头与既有版本严格一致，add 自动按 id 覆写）
     const APPS_SCRIPT_CODE = `const LOG_HEADERS = [
   'id', 'timestamp', 'dateStr', 'category', 'actionId', 'actionName',
   'isBodyweight', 'weightKg', 'reps', 'sets', 'durationMin',
@@ -832,26 +900,32 @@ function doPost(e) {
   }
 }`;
 
-    // 全局应用状态
+    // ==================== 全局状态 ====================
     let state = loadState();
     let currentTab = 'record';
     let isSyncing = false;
     let toastTimer = null;
     let confirmCallback = null;
 
-    // 底部录入抽屉的草稿状态
-    let activeSheetItem = null; // { mode: 'cardio' | 'strength' | 'custom_duration' | 'custom_reps', id, name, hint, isCustom }
+    // 录入 / 编辑明细抽屉草稿状态
+    let activeSheetItem = null; // { mode, id, name, hint, isCustom }
+    let editingLogId = null;    // null=新增模式，非空=编辑已有日志 id
     let draftIsBodyweight = false;
-    let draftEffort = ''; // '' | '轻松' | '刚好' | '吃力'
+    let draftEffort = '';
+
+    // 新建自定义项目 & 编辑项目草稿状态
     let customDraftType = 'duration';
+    let editingItemTarget = null; // { kind: 'cardio' | 'strength' | 'custom', id }
+    let editCustomDraftType = 'duration';
 
     function createDefaultState() {
       return {
-        bodyWeight: null, // number | null
+        bodyWeight: null,
         weeklyTarget: 4.5,
         webhookUrl: '',
-        customItems: [], // [{ id, name, type: 'duration' | 'reps', defaultVal }]
-        logs: [] // [{ id, timestamp, dateStr, category, actionId, actionName, isBodyweight, weightKg, reps, sets, durationMin, bodyWeightSnap, effort, dose, note }]
+        customItems: [],
+        itemOverrides: {},
+        logs: []
       };
     }
 
@@ -860,12 +934,27 @@ function doPost(e) {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
+
+        const overrides = (parsed.itemOverrides && typeof parsed.itemOverrides === 'object' && !Array.isArray(parsed.itemOverrides))
+          ? { ...parsed.itemOverrides }
+          : {};
+
+        // 兼容可能存在的旧版 hiddenItemIds 字段
+        if (Array.isArray(parsed.hiddenItemIds)) {
+          parsed.hiddenItemIds.forEach(hid => {
+            overrides[hid] = { ...(overrides[hid] || {}), hidden: true };
+          });
+        }
+
+        const wt = Number(parsed.weeklyTarget);
         return {
           bodyWeight: (parsed.bodyWeight !== null && parsed.bodyWeight !== '' && !isNaN(Number(parsed.bodyWeight)))
-            ? Number(parsed.bodyWeight) : null,
-          weeklyTarget: Number(parsed.weeklyTarget) > 0 ? Number(parsed.weeklyTarget) : 4.5,
+            ? Number(parsed.bodyWeight)
+            : null,
+          weeklyTarget: (wt >= 1.0 && wt <= 25.0) ? wt : 4.5,
           webhookUrl: typeof parsed.webhookUrl === 'string' ? parsed.webhookUrl : '',
           customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
+          itemOverrides: overrides,
           logs: Array.isArray(parsed.logs) ? parsed.logs : []
         };
       } catch (e) {
@@ -883,11 +972,47 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 时间、日界线（04:00 AM）与剂量核心计算函数
+     * 项目配置解析辅助函数（支持内置项改名/改提示/隐藏/恢复）
      * ============================================================================
      */
+    function getResolvedCardio(base) {
+      const ov = (state.itemOverrides && state.itemOverrides[base.id]) || {};
+      return {
+        id: base.id,
+        name: (ov.name && ov.name.trim()) ? ov.name.trim() : base.name,
+        hint: ov.hint !== undefined ? ov.hint : base.hint,
+        defaultMin: Number(ov.defaultMin) > 0 ? Number(ov.defaultMin) : base.defaultMin,
+        hidden: Boolean(ov.hidden)
+      };
+    }
 
-    // 返回凌晨 4 点为日界线的日期键 YYYY-MM-DD
+    function getResolvedStrength(base) {
+      const ov = (state.itemOverrides && state.itemOverrides[base.id]) || {};
+      return {
+        id: base.id,
+        name: (ov.name && ov.name.trim()) ? ov.name.trim() : base.name,
+        hint: ov.hint !== undefined ? ov.hint : base.hint,
+        hidden: Boolean(ov.hidden)
+      };
+    }
+
+    function getAllResolvedCardio() {
+      return DEFAULT_CARDIO.map(getResolvedCardio);
+    }
+
+    function getAllResolvedStrength() {
+      return STRENGTH_PATTERNS.map(getResolvedStrength);
+    }
+
+    function hasAnyItemOverrides() {
+      return state.itemOverrides && Object.keys(state.itemOverrides).length > 0;
+    }
+
+    /**
+     * ============================================================================
+     * 时间、凌晨 4 点日界线与剂量动态算法
+     * ============================================================================
+     */
     function getFitnessDayKey(ts) {
       const shifted = new Date(ts - DAY_RESET_HOUR * 3600 * 1000);
       const y = shifted.getFullYear();
@@ -909,6 +1034,25 @@ function doPost(e) {
     function formatTimeHM(ts) {
       const d = new Date(ts);
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function toDateTimeLocalStr(ts) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day}T${hh}:${mm}`;
+    }
+
+    function parseDateTimeLocalStr(str, fallbackTs) {
+      if (!str || typeof str !== 'string') return fallbackTs;
+      const m = str.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return fallbackTs;
+      const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]));
+      const ts = dt.getTime();
+      return isNaN(ts) ? fallbackTs : ts;
     }
 
     function formatDayHeader(dayKey) {
@@ -936,7 +1080,6 @@ function doPost(e) {
       return `${diffDays}天前`;
     }
 
-    // 有氧/时长基础剂量公式
     function calcDurationBaseDose(min) {
       const m = Number(min) || 0;
       if (m <= 0) return 0;
@@ -947,13 +1090,11 @@ function doPost(e) {
       return 2.00;
     }
 
-    // 力量/次数型基础剂量公式
     function calcStrengthBaseDose(sets) {
       const s = Number(sets) || 0;
       return s * 0.085;
     }
 
-    // 体感乘数
     function getEffortMultiplier(effort) {
       if (effort === '轻松') return 0.85;
       if (effort === '吃力') return 1.25;
@@ -964,11 +1105,28 @@ function doPost(e) {
       return Math.round((Number(val) || 0) * 100) / 100;
     }
 
-    // 状态判断核心计算引擎（严格按 7 条优先级执行）
+    // 随周目标动态计算的每日参考线与恢复触发线
+    function getDynamicThresholds(weeklyTargetInput) {
+      const weeklyTarget = Number(weeklyTargetInput) > 0 ? Number(weeklyTargetInput) : 4.5;
+      const dailyTarget = roundDose(weeklyTarget / 5);
+      const heavyThreshold = roundDose(Math.max(1.4, dailyTarget * 1.45));
+      const hardTriggerThreshold = roundDose(Math.max(0.8, dailyTarget * 0.85));
+      const activationCutoff = roundDose(dailyTarget * 0.55);
+      return { weeklyTarget, dailyTarget, heavyThreshold, hardTriggerThreshold, activationCutoff };
+    }
+
+    // 核心统计与 7 级状态判定引擎
     function computeMetricsAndVerdict() {
       const now = Date.now();
       const todayKey = getFitnessDayKey(now);
       const logs = state.logs;
+      const {
+        weeklyTarget,
+        dailyTarget,
+        heavyThreshold,
+        hardTriggerThreshold,
+        activationCutoff
+      } = getDynamicThresholds(state.weeklyTarget);
 
       let todayDose = 0;
       let todayHasHard = false;
@@ -978,7 +1136,7 @@ function doPost(e) {
       let rolling7dSessions = 0;
       const rolling7dDaysSet = new Set();
 
-      const dayAgg = {}; // dayKey -> { dose, hasHard, latestTs }
+      const dayAgg = {};
       let latestLogTs = null;
 
       logs.forEach(log => {
@@ -1002,7 +1160,6 @@ function doPost(e) {
           if (log.effort === '吃力') todayHasHard = true;
         }
 
-        // 近 168 小时滚动统计
         if (now - ts <= 168 * 3600 * 1000 && ts <= now + 300000) {
           rolling7dDose += dose;
           rolling7dSessions += 1;
@@ -1018,11 +1175,11 @@ function doPost(e) {
       todayDose = roundDose(todayDose);
       rolling7dDose = roundDose(rolling7dDose);
 
-      // 计算最近一次高负荷日距今小时数（任意自然日满足 dose >= 1.4 或 hasHard && dose >= 0.8）
+      // 最近一次高负荷日
       let latestHeavyTs = null;
       Object.keys(dayAgg).forEach(k => {
         const info = dayAgg[k];
-        if (info.dose >= 1.4 || (info.hasHard && info.dose >= 0.8)) {
+        if (info.dose >= heavyThreshold || (info.hasHard && info.dose >= hardTriggerThreshold)) {
           if (latestHeavyTs === null || info.latestTs > latestHeavyTs) {
             latestHeavyTs = info.latestTs;
           }
@@ -1031,51 +1188,60 @@ function doPost(e) {
 
       const lastHeavyHours = latestHeavyTs !== null ? Math.max(0, (now - latestHeavyTs) / 3600000) : null;
       const hoursSinceLastLog = latestLogTs !== null ? Math.max(0, (now - latestLogTs) / 3600000) : null;
-      const weeklyTarget = Number(state.weeklyTarget) || 4.5;
 
-      // 7 条优先级状态判定
       let verdict = null;
-      if (todayDose >= 1.4 || (todayHasHard && todayDose >= 0.8)) {
+      if (todayDose >= heavyThreshold || (todayHasHard && todayDose >= hardTriggerThreshold)) {
         verdict = {
           tag: '高负荷达标',
           tone: 'sky',
           title: '今日训练已拉满 · 进入恢复期',
           desc: '消耗非常到位，接下来 24–48 小时安心吃饭睡觉，明天完全不用练。'
         };
-      } else if (todayDose >= 0.9 && todayDose < 1.4) {
+      } else if (todayDose >= dailyTarget) {
         verdict = {
           tag: '今日达标',
           tone: 'emerald',
           title: '今日训练量已达标',
-          desc: '今天的刺激已经够了，可以直接收工；状态特别好再考虑加练。'
+          desc: `已达到今日参考线（${dailyTarget.toFixed(2)}），可以直接收工；状态特别好再考虑加练。`
         };
-      } else if (todayDose > 0 && todayDose < 0.9) {
-        verdict = {
-          tag: '日常激活',
-          tone: 'amber',
-          title: '日常激活完成 · 不影响后续加练',
-          desc: '短时激活不占用恢复额度，今天去健身房或晚上加练完全没问题；忙的话就这样也很稳。'
-        };
+      } else if (todayDose > 0 && todayDose < dailyTarget) {
+        const remaining = roundDose(dailyTarget - todayDose);
+        if (todayDose <= activationCutoff) {
+          verdict = {
+            tag: '日常激活',
+            tone: 'amber',
+            title: '日常激活完成 · 不影响后续加练',
+            desc: `短时激活不占恢复额度，距今日参考线还差 ${remaining.toFixed(2)}，方便时可继续加练。`
+          };
+        } else {
+          const pct = Math.round((todayDose / dailyTarget) * 100);
+          verdict = {
+            tag: '推进中',
+            tone: 'amber',
+            title: `今日推进中 · 距参考线还差 ${remaining.toFixed(2)}`,
+            desc: `已完成今日参考线的 ${pct}%，状态允许可以再补一组或散步收尾。`
+          };
+        }
       } else if (todayDose === 0 && lastHeavyHours !== null && lastHeavyHours <= 40) {
         verdict = {
           tag: '恢复窗口',
           tone: 'sky',
           title: '恢复窗口中 · 今天不练问题不大',
-          desc: `上一波高负荷还在超量恢复期（距今约 ${Math.round(lastHeavyHours)} 小时），今天彻底休息就是在长体能。`
+          desc: `上一波高负荷还在超量恢复期（距今约 ${Math.round(lastHeavyHours)} 小时），今天休息就是在长体能。`
         };
       } else if (todayDose === 0 && rolling7dDose >= weeklyTarget) {
         verdict = {
           tag: '底盘已稳',
           tone: 'emerald',
           title: '本周底盘已稳 · 随心情决定',
-          desc: `近 7 天累计剂量已达标（${rolling7dDose.toFixed(1)} / ${weeklyTarget.toFixed(1)}），今天想练就去巩固，想彻底歇着也毫无负担。`
+          desc: `近 7 天累计剂量已达标（${rolling7dDose.toFixed(1)} / ${weeklyTarget.toFixed(1)}），今天想练就去巩固，歇着也毫无负担。`
         };
       } else if (todayDose === 0 && hoursSinceLastLog !== null && hoursSinceLastLog <= 64) {
         verdict = {
           tag: '体能充沛',
           tone: 'emerald',
           title: '体能充沛 · 适合动一动',
-          desc: `距离上次记录已过 ${Math.round(hoursSinceLastLog)} 小时，身体状态在线，方便的话可以去跑一圈或推几组器械。`
+          desc: `距离上次记录已过 ${Math.round(hoursSinceLastLog)} 小时，方便的话可以跑一圈或推几组器械。`
         };
       } else {
         verdict = {
@@ -1088,6 +1254,8 @@ function doPost(e) {
 
       return {
         todayDose,
+        dailyTarget,
+        heavyThreshold,
         rolling7dDose,
         rolling7dCardioMin,
         rolling7dSets,
@@ -1099,30 +1267,27 @@ function doPost(e) {
       };
     }
 
-    // 获取某个动作的最近一条记录和历史 PR
     function getActionStats(actionId) {
       const matched = state.logs
         .filter(l => l.actionId === actionId)
         .sort((a, b) => b.timestamp - a.timestamp);
 
       const last = matched[0] || null;
-      let bestWeighted = null; // { weightKg, reps, sets }
-      let bestBodyweight = null; // { reps, sets }
+      let bestWeighted = null;
+      let bestBodyweight = null;
 
       matched.forEach(l => {
         if (l.isBodyweight) {
           const reps = Number(l.reps) || 0;
           const sets = Number(l.sets) || 0;
-          if (!bestBodyweight || reps > bestBodyweight.reps || (reps === bestBodyweight.reps && sets > bestBodyweight.sets)) {
+          if (reps > 0 && (!bestBodyweight || reps > bestBodyweight.reps || (reps === bestBodyweight.reps && sets > bestBodyweight.sets))) {
             bestBodyweight = { reps, sets };
           }
         } else {
           const w = Number(l.weightKg) || 0;
           const reps = Number(l.reps) || 0;
-          if (w > 0) {
-            if (!bestWeighted || w > bestWeighted.weightKg || (w === bestWeighted.weightKg && reps > bestWeighted.reps)) {
-              bestWeighted = { weightKg: w, reps, sets: Number(l.sets) || 0 };
-            }
+          if (w > 0 && (!bestWeighted || w > bestWeighted.weightKg || (w === bestWeighted.weightKg && reps > bestWeighted.reps))) {
+            bestWeighted = { weightKg: w, reps, sets: Number(l.sets) || 0 };
           }
         }
       });
@@ -1132,16 +1297,18 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 页面渲染逻辑
+     * 视图渲染逻辑
      * ============================================================================
      */
-
     function renderAll() {
       renderHeader();
       renderRecordTab();
       renderBenchmarksTab();
       renderHistoryTab();
       renderSyncTab();
+      if (!document.getElementById('sheet-manage-items').classList.contains('hidden')) {
+        renderManageItemsSheet();
+      }
     }
 
     function renderHeader() {
@@ -1178,7 +1345,7 @@ function doPost(e) {
 
       document.getElementById('verdict-title').textContent = m.verdict.title;
       document.getElementById('verdict-desc').textContent = m.verdict.desc;
-      document.getElementById('verdict-today-dose').textContent = m.todayDose.toFixed(2);
+      document.getElementById('verdict-today-dose').textContent = `${m.todayDose.toFixed(2)} / ${m.dailyTarget.toFixed(2)}`;
       document.getElementById('verdict-active-days').textContent = `${m.activeDays7d}天`;
 
       const timeHint = document.getElementById('verdict-time-hint');
@@ -1212,8 +1379,7 @@ function doPost(e) {
       const filledSegs = m.rolling7dDose > 0 ? Math.max(1, Math.round(ratio * 10)) : 0;
       const segsHtml = [];
       for (let i = 1; i <= 10; i++) {
-        const active = i <= filledSegs;
-        segsHtml.push(`<div class="h-2.5 rounded-[3px] ${active ? 'bg-accentEmerald' : 'bg-elevated'}"></div>`);
+        segsHtml.push(`<div class="h-2.5 rounded-[3px] ${i <= filledSegs ? 'bg-accentEmerald' : 'bg-elevated'}"></div>`);
       }
       document.getElementById('dose-segments').innerHTML = segsHtml.join('');
 
@@ -1222,13 +1388,14 @@ function doPost(e) {
       document.getElementById('sum-7d-sessions').textContent = m.rolling7dSessions;
 
       // 3. 有氧与自定义项目网格
-      const cardioHtml = DEFAULT_CARDIO.map(c => {
+      const visibleCardio = getAllResolvedCardio().filter(c => !c.hidden);
+      const cardioHtml = visibleCardio.map(c => {
         const stats = getActionStats(c.id);
-        const subText = stats.last
+        const subText = (stats.last && Number(stats.last.durationMin) > 0)
           ? `上次 ${stats.last.durationMin}分 · ${formatRelativeDay(stats.last.timestamp)}`
-          : c.hint;
+          : (c.hint || `默认 ${c.defaultMin}分`);
         return `
-          <button type="button" onclick="openLoggerSheet('cardio', '${c.id}')" class="text-left p-3 rounded-xl bg-card border border-borderSubtle active:bg-elevated transition-colors">
+          <button type="button" onclick="openLoggerSheet('cardio', '${escapeAttr(c.id)}')" class="text-left p-3 rounded-xl bg-card border border-borderSubtle active:bg-elevated transition-colors">
             <div class="text-[14px] font-medium text-textPrimary truncate">${escapeHtml(c.name)}</div>
             <div class="text-[11px] text-textMuted mt-1 truncate tabular">${escapeHtml(subText)}</div>
           </button>
@@ -1239,13 +1406,15 @@ function doPost(e) {
         const stats = getActionStats(item.id);
         let subText = item.type === 'duration' ? `自定义 · 默认${item.defaultVal}分` : `自定义 · 默认${item.defaultVal}次`;
         if (stats.last) {
-          subText = item.type === 'duration'
-            ? `上次 ${stats.last.durationMin}分 · ${formatRelativeDay(stats.last.timestamp)}`
-            : `上次 ${stats.last.isBodyweight ? '自重' : (stats.last.weightKg + 'kg')}×${stats.last.reps}`;
+          if (item.type === 'duration' && Number(stats.last.durationMin) > 0) {
+            subText = `上次 ${stats.last.durationMin}分 · ${formatRelativeDay(stats.last.timestamp)}`;
+          } else if (item.type === 'reps' && Number(stats.last.reps) > 0) {
+            subText = `上次 ${stats.last.isBodyweight ? '自重' : (stats.last.weightKg + 'kg')}×${stats.last.reps}`;
+          }
         }
         const mode = item.type === 'duration' ? 'custom_duration' : 'custom_reps';
         cardioHtml.push(`
-          <button type="button" onclick="openLoggerSheet('${mode}', '${item.id}')" class="text-left p-3 rounded-xl bg-card border border-borderSubtle active:bg-elevated transition-colors">
+          <button type="button" onclick="openLoggerSheet('${mode}', '${escapeAttr(item.id)}')" class="text-left p-3 rounded-xl bg-card border border-borderSubtle active:bg-elevated transition-colors">
             <div class="text-[14px] font-medium text-textPrimary truncate">${escapeHtml(item.name)}</div>
             <div class="text-[11px] text-textMuted mt-1 truncate tabular">${escapeHtml(subText)}</div>
           </button>
@@ -1261,57 +1430,70 @@ function doPost(e) {
       document.getElementById('cardio-grid').innerHTML = cardioHtml.join('');
 
       // 4. 8 大固定力量动作网格
-      const strengthHtml = STRENGTH_PATTERNS.map(p => {
-        const stats = getActionStats(p.id);
-        let lastBadge = '未记录';
-        let badgeColor = 'text-textMuted';
-        if (stats.last) {
-          lastBadge = stats.last.isBodyweight
-            ? `上次 自重×${stats.last.reps}`
-            : `上次 ${stats.last.weightKg}kg×${stats.last.reps}`;
-          badgeColor = 'text-textSecondary';
-        }
-        return `
-          <button type="button" onclick="openLoggerSheet('strength', '${p.id}')" class="text-left p-3 rounded-xl bg-card border border-borderSubtle active:bg-elevated transition-colors">
-            <div class="text-[14px] font-medium text-textPrimary truncate">${escapeHtml(p.name)}</div>
-            <div class="text-[11px] text-textMuted mt-0.5 truncate">${escapeHtml(p.hint)}</div>
-            <div class="text-[11px] ${badgeColor} mt-2 tabular truncate">${escapeHtml(lastBadge)}</div>
-          </button>
+      const visibleStrength = getAllResolvedStrength().filter(s => !s.hidden);
+      if (visibleStrength.length === 0) {
+        document.getElementById('strength-grid').innerHTML = `
+          <div class="col-span-2 p-4 rounded-xl bg-card border border-borderSubtle text-center text-[12px] text-textMuted">
+            已隐藏全部力量方向，可点击上方「管理项目」恢复显示。
+          </div>
         `;
-      }).join('');
-      document.getElementById('strength-grid').innerHTML = strengthHtml;
+      } else {
+        document.getElementById('strength-grid').innerHTML = visibleStrength.map(p => {
+          const stats = getActionStats(p.id);
+          let lastBadge = '未记录';
+          let badgeColor = 'text-textMuted';
+          if (stats.last && Number(stats.last.reps) > 0) {
+            lastBadge = stats.last.isBodyweight
+              ? `上次 自重×${stats.last.reps}`
+              : `上次 ${stats.last.weightKg}kg×${stats.last.reps}`;
+            badgeColor = 'text-textSecondary';
+          }
+          return `
+            <button type="button" onclick="openLoggerSheet('strength', '${escapeAttr(p.id)}')" class="text-left p-3 rounded-xl bg-card border border-borderSubtle active:bg-elevated transition-colors">
+              <div class="text-[14px] font-medium text-textPrimary truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-textMuted mt-0.5 truncate">${escapeHtml(p.hint || '')}</div>
+              <div class="text-[11px] ${badgeColor} mt-2 tabular truncate">${escapeHtml(lastBadge)}</div>
+            </button>
+          `;
+        }).join('');
+      }
     }
 
     function renderBenchmarksTab() {
-      const listHtml = STRENGTH_PATTERNS.map(p => {
-        const stats = getActionStats(p.id);
-        const relTime = stats.last ? formatRelativeDay(stats.last.timestamp) : '未记录';
-        const weightedStr = stats.bestWeighted
-          ? `${stats.bestWeighted.weightKg} kg × ${stats.bestWeighted.reps}次`
-          : '暂无负重记录';
-        const bwLine = stats.bestBodyweight
-          ? `<div class="text-[12px] text-textSecondary tabular mt-0.5">自重 ${stats.bestBodyweight.reps}次 × ${stats.bestBodyweight.sets}组</div>`
-          : '';
-
-        return `
-          <button type="button" onclick="openLoggerSheet('strength', '${p.id}')" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 active:bg-elevated transition-colors">
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <span class="text-[14px] font-medium text-textPrimary">${escapeHtml(p.name)}</span>
-                <span class="text-[11px] text-textMuted">${relTime}</span>
-              </div>
-              <div class="text-[11px] text-textMuted mt-0.5 truncate">${escapeHtml(p.hint)}</div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[13px] font-medium ${stats.bestWeighted ? 'text-textPrimary' : 'text-textMuted'} tabular">${weightedStr}</div>
-              ${bwLine}
-            </div>
-          </button>
+      const visibleStrength = getAllResolvedStrength().filter(s => !s.hidden);
+      if (visibleStrength.length === 0) {
+        document.getElementById('benchmark-strength-list').innerHTML = `
+          <div class="px-4 py-6 text-center text-[12px] text-textMuted">暂无显示中的力量方向项目</div>
         `;
-      }).join('');
-      document.getElementById('benchmark-strength-list').innerHTML = listHtml;
+      } else {
+        document.getElementById('benchmark-strength-list').innerHTML = visibleStrength.map(p => {
+          const stats = getActionStats(p.id);
+          const relTime = stats.last ? formatRelativeDay(stats.last.timestamp) : '未记录';
+          const weightedStr = stats.bestWeighted
+            ? `${stats.bestWeighted.weightKg} kg × ${stats.bestWeighted.reps}次`
+            : '暂无负重记录';
+          const bwLine = stats.bestBodyweight
+            ? `<div class="text-[12px] text-textSecondary tabular mt-0.5">自重 ${stats.bestBodyweight.reps}次 × ${stats.bestBodyweight.sets}组</div>`
+            : '';
 
-      // 有氧统计概览
+          return `
+            <button type="button" onclick="openLoggerSheet('strength', '${escapeAttr(p.id)}')" class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 active:bg-elevated transition-colors">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[14px] font-medium text-textPrimary truncate">${escapeHtml(p.name)}</span>
+                  <span class="text-[11px] text-textMuted shrink-0">${relTime}</span>
+                </div>
+                <div class="text-[11px] text-textMuted mt-0.5 truncate">${escapeHtml(p.hint || '')}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[13px] font-medium ${stats.bestWeighted ? 'text-textPrimary' : 'text-textMuted'} tabular">${weightedStr}</div>
+                ${bwLine}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
       const now = Date.now();
       let maxSingle = 0;
       let total7d = 0;
@@ -1347,7 +1529,6 @@ function doPost(e) {
         return;
       }
 
-      // 按凌晨 4 点日界线分组
       const groups = [];
       const map = new Map();
       sorted.forEach(log => {
@@ -1393,9 +1574,10 @@ function doPost(e) {
                 <div class="text-[12px] text-textSecondary mt-0.5 tabular">${escapeHtml(detailStr)}</div>
                 ${noteLine}
               </div>
-              <div class="flex items-center gap-2 shrink-0 pt-0.5">
+              <div class="flex items-center gap-1.5 shrink-0 pt-0.5">
                 <span class="px-2 py-0.5 rounded-md bg-elevated text-[11px] font-medium text-accentEmerald tabular">+${Number(log.dose).toFixed(2)}</span>
-                <button type="button" onclick="requestDeleteLog('${log.id}')" aria-label="删除" class="w-7 h-7 rounded-lg text-textMuted hover:text-accentRed active:bg-elevated flex items-center justify-center text-[15px]">×</button>
+                <button type="button" onclick="openEditLogSheet('${escapeAttr(log.id)}')" class="px-2 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-textSecondary active:opacity-70">编辑</button>
+                <button type="button" onclick="requestDeleteLog('${escapeAttr(log.id)}')" aria-label="删除" class="w-7 h-7 rounded-lg text-textMuted hover:text-accentRed active:bg-elevated flex items-center justify-center text-[15px]">×</button>
               </div>
             </div>
           `;
@@ -1420,7 +1602,11 @@ function doPost(e) {
       if (document.activeElement !== bwInput) {
         bwInput.value = state.bodyWeight !== null ? state.bodyWeight : '';
       }
-      document.getElementById('setting-target-val').textContent = state.weeklyTarget.toFixed(1);
+
+      const { weeklyTarget, dailyTarget, heavyThreshold } = getDynamicThresholds(state.weeklyTarget);
+      document.getElementById('setting-target-val').textContent = weeklyTarget.toFixed(1);
+      document.getElementById('setting-threshold-hint').textContent =
+        `当前自动换算：每日参考线 ${dailyTarget.toFixed(2)} · 高负荷恢复线 ${heavyThreshold.toFixed(2)}`;
 
       const urlInput = document.getElementById('setting-webhook-url');
       if (document.activeElement !== urlInput) {
@@ -1455,12 +1641,12 @@ function doPost(e) {
         btn.classList.toggle('text-textMuted', !isActive);
       });
 
-      document.getElementById('main-scroll').scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     /**
      * ============================================================================
-     * 1 秒事后记录抽屉交互
+     * 事后记录 & 编辑历史明细抽屉
      * ============================================================================
      */
     function openLoggerSheet(mode, id) {
@@ -1468,15 +1654,18 @@ function doPost(e) {
       let isCustom = false;
 
       if (mode === 'cardio') {
-        item = DEFAULT_CARDIO.find(c => c.id === id);
+        const base = DEFAULT_CARDIO.find(c => c.id === id);
+        if (base) item = getResolvedCardio(base);
       } else if (mode === 'strength') {
-        item = STRENGTH_PATTERNS.find(s => s.id === id);
+        const base = STRENGTH_PATTERNS.find(s => s.id === id);
+        if (base) item = getResolvedStrength(base);
       } else {
         item = state.customItems.find(c => c.id === id);
         isCustom = true;
       }
       if (!item) return;
 
+      editingLogId = null;
       activeSheetItem = { mode, id: item.id, name: item.name, hint: item.hint || '', isCustom };
       draftEffort = '';
       document.getElementById('input-note').value = '';
@@ -1485,10 +1674,10 @@ function doPost(e) {
       document.getElementById('log-title').textContent = item.name;
       document.getElementById('log-subtitle').textContent = isCustom
         ? (mode === 'custom_duration' ? '自定义时长项目' : '自定义次数项目')
-        : item.hint;
+        : (item.hint || '');
 
-      // 自定义项显示删除按钮
-      document.getElementById('btn-delete-custom-item').classList.toggle('hidden', !isCustom);
+      document.getElementById('btn-logger-edit-item').classList.remove('hidden');
+      document.getElementById('log-time-row').classList.add('hidden');
 
       const stats = getActionStats(item.id);
       const isDurationType = (mode === 'cardio' || mode === 'custom_duration');
@@ -1498,11 +1687,11 @@ function doPost(e) {
       document.getElementById('log-pr-strip').classList.toggle('hidden', isDurationType);
 
       if (isDurationType) {
-        const defaultMin = stats.last ? stats.last.durationMin : (item.defaultMin || item.defaultVal || 20);
+        const hasLastDur = stats.last && Number(stats.last.durationMin) > 0;
+        const defaultMin = hasLastDur ? stats.last.durationMin : (item.defaultMin || item.defaultVal || 20);
         document.getElementById('input-duration').value = defaultMin;
         highlightDurationChip(Number(defaultMin));
       } else {
-        // 填充历史最佳 & 上次记录条
         let prText = '暂无';
         if (stats.bestWeighted) {
           prText = `${stats.bestWeighted.weightKg}kg × ${stats.bestWeighted.reps}次`;
@@ -1511,19 +1700,19 @@ function doPost(e) {
         }
         document.getElementById('log-pr-text').textContent = prText;
 
+        const hasLastReps = stats.last && Number(stats.last.reps) > 0;
         let lastText = '暂无';
-        if (stats.last) {
+        if (hasLastReps) {
           lastText = stats.last.isBodyweight
             ? `自重 × ${stats.last.reps} × ${stats.last.sets}`
             : `${stats.last.weightKg}kg × ${stats.last.reps} × ${stats.last.sets}`;
         }
         document.getElementById('log-last-text').textContent = lastText;
 
-        // 自动记忆该动作上次使用的模式和参数
-        const lastIsBw = stats.last ? Boolean(stats.last.isBodyweight) : (mode === 'custom_reps');
-        const lastWeight = (stats.last && !stats.last.isBodyweight && stats.last.weightKg) ? stats.last.weightKg : 30;
-        const lastReps = stats.last ? stats.last.reps : (item.defaultVal || 10);
-        const lastSets = stats.last ? stats.last.sets : 3;
+        const lastIsBw = hasLastReps ? Boolean(stats.last.isBodyweight) : (mode === 'custom_reps');
+        const lastWeight = (hasLastReps && !stats.last.isBodyweight && Number(stats.last.weightKg) > 0) ? stats.last.weightKg : 30;
+        const lastReps = hasLastReps ? stats.last.reps : (item.defaultVal || 10);
+        const lastSets = hasLastReps ? (stats.last.sets || 3) : 3;
 
         document.getElementById('input-weight').value = lastWeight;
         document.getElementById('input-reps').value = lastReps;
@@ -1534,6 +1723,63 @@ function doPost(e) {
 
       updateLiveDoseButton();
       openSheet('sheet-logger');
+    }
+
+    function openEditLogSheet(logId) {
+      const log = state.logs.find(l => l.id === logId);
+      if (!log) return;
+
+      const mode = log.category || 'strength';
+      const isDurationType = (mode === 'cardio' || mode === 'custom_duration');
+
+      editingLogId = log.id;
+      activeSheetItem = {
+        mode,
+        id: log.actionId || '',
+        name: log.actionName || '记录',
+        hint: '',
+        isCustom: mode === 'custom_duration' || mode === 'custom_reps'
+      };
+
+      draftEffort = log.effort || '';
+      document.getElementById('input-note').value = log.note || '';
+      updateEffortButtonsUI();
+
+      document.getElementById('log-title').textContent = `编辑记录 · ${log.actionName || '记录'}`;
+      document.getElementById('log-subtitle').textContent = '修改后自动同步重算剂量与表格记录';
+      document.getElementById('btn-logger-edit-item').classList.add('hidden');
+      document.getElementById('log-pr-strip').classList.add('hidden');
+
+      document.getElementById('log-time-row').classList.remove('hidden');
+      document.getElementById('input-log-time').value = toDateTimeLocalStr(log.timestamp);
+
+      document.getElementById('log-duration-section').classList.toggle('hidden', !isDurationType);
+      document.getElementById('log-strength-section').classList.toggle('hidden', isDurationType);
+
+      if (isDurationType) {
+        const mins = Number(log.durationMin) > 0 ? Number(log.durationMin) : 10;
+        document.getElementById('input-duration').value = mins;
+        highlightDurationChip(mins);
+      } else {
+        const isBw = Boolean(log.isBodyweight);
+        document.getElementById('input-weight').value = (!isBw && log.weightKg !== '' && log.weightKg !== null) ? log.weightKg : 30;
+        document.getElementById('input-reps').value = Number(log.reps) > 0 ? Number(log.reps) : 10;
+        document.getElementById('input-sets').value = Number(log.sets) > 0 ? Number(log.sets) : 3;
+        setStrengthMode(isBw);
+      }
+
+      updateLiveDoseButton();
+      openSheet('sheet-logger');
+    }
+
+    function openEditFromLogger() {
+      if (!activeSheetItem || editingLogId) return;
+      const kind = activeSheetItem.isCustom
+        ? 'custom'
+        : (activeSheetItem.mode === 'cardio' ? 'cardio' : 'strength');
+      const targetId = activeSheetItem.id;
+      closeSheet('sheet-logger');
+      openEditItemSheet(kind, targetId);
     }
 
     function setStrengthMode(isBw) {
@@ -1600,18 +1846,14 @@ function doPost(e) {
       document.querySelectorAll('.effort-btn').forEach(btn => {
         const active = btn.dataset.effort === draftEffort;
         if (active) {
-          const accent = tagColorClass(btn.dataset.effort);
+          let accent = 'border-accentEmerald text-accentEmerald';
+          if (btn.dataset.effort === '轻松') accent = 'border-accentSky text-accentSky';
+          if (btn.dataset.effort === '吃力') accent = 'border-accentAmber text-accentAmber';
           btn.className = `effort-btn py-2 rounded-xl bg-elevated border ${accent} text-[13px] font-medium transition-colors`;
         } else {
           btn.className = 'effort-btn py-2 rounded-xl bg-base border border-borderSubtle text-[13px] text-textSecondary transition-colors';
         }
       });
-    }
-
-    function tagColorClass(effort) {
-      if (effort === '轻松') return 'border-accentSky text-accentSky';
-      if (effort === '吃力') return 'border-accentAmber text-accentAmber';
-      return 'border-accentEmerald text-accentEmerald';
     }
 
     function calculateCurrentDraftDose() {
@@ -1621,25 +1863,74 @@ function doPost(e) {
       if (isDuration) {
         const mins = Math.max(1, parseInt(document.getElementById('input-duration').value, 10) || 0);
         return roundDose(calcDurationBaseDose(mins) * mult);
-      } else {
-        const sets = Math.max(1, parseInt(document.getElementById('input-sets').value, 10) || 0);
-        return roundDose(calcStrengthBaseDose(sets) * mult);
       }
+      const sets = Math.max(1, parseInt(document.getElementById('input-sets').value, 10) || 0);
+      return roundDose(calcStrengthBaseDose(sets) * mult);
     }
 
     function updateLiveDoseButton() {
       const dose = calculateCurrentDraftDose();
-      document.getElementById('btn-save-log').textContent = `保存记录（+${dose.toFixed(2)} 剂量）`;
+      const prefix = editingLogId ? '保存修改' : '保存记录';
+      document.getElementById('btn-save-log').textContent = `${prefix}（+${dose.toFixed(2)} 剂量）`;
     }
 
     function saveWorkoutLog() {
       if (!activeSheetItem) return;
-      const now = Date.now();
       const isDuration = (activeSheetItem.mode === 'cardio' || activeSheetItem.mode === 'custom_duration');
       const note = document.getElementById('input-note').value.trim();
       const dose = calculateCurrentDraftDose();
 
-      let log = {
+      // 编辑已有明细分支（保留原 id 原地更新，静默同步覆写表格对应行）
+      if (editingLogId) {
+        const idx = state.logs.findIndex(l => l.id === editingLogId);
+        if (idx === -1) {
+          editingLogId = null;
+          closeSheet('sheet-logger');
+          return;
+        }
+        const existing = state.logs[idx];
+        const newTs = parseDateTimeLocalStr(document.getElementById('input-log-time').value, existing.timestamp);
+
+        const updatedLog = {
+          ...existing,
+          timestamp: newTs,
+          dateStr: formatDateTimeStr(newTs),
+          effort: draftEffort,
+          dose: dose,
+          note: note
+        };
+
+        if (isDuration) {
+          updatedLog.durationMin = Math.max(1, parseInt(document.getElementById('input-duration').value, 10) || 10);
+          updatedLog.isBodyweight = false;
+          updatedLog.weightKg = '';
+          updatedLog.reps = '';
+          updatedLog.sets = '';
+        } else {
+          updatedLog.isBodyweight = draftIsBodyweight;
+          updatedLog.weightKg = draftIsBodyweight ? '' : Math.max(0, parseFloat(document.getElementById('input-weight').value) || 0);
+          updatedLog.reps = Math.max(1, parseInt(document.getElementById('input-reps').value, 10) || 10);
+          updatedLog.sets = Math.max(1, parseInt(document.getElementById('input-sets').value, 10) || 3);
+          updatedLog.durationMin = '';
+        }
+
+        state.logs[idx] = updatedLog;
+        state.logs.sort((a, b) => b.timestamp - a.timestamp);
+        editingLogId = null;
+        saveState();
+        closeSheet('sheet-logger');
+        renderAll();
+        showToast(`已更新 ${updatedLog.actionName}（+${dose.toFixed(2)} 剂量）`, 'emerald');
+
+        if (state.webhookUrl && state.webhookUrl.trim()) {
+          sendSheetPost({ action: 'add', log: updatedLog }, true);
+        }
+        return;
+      }
+
+      // 新增记录分支
+      const now = Date.now();
+      const log = {
         id: `log_${now}_${Math.random().toString(36).slice(2, 7)}`,
         timestamp: now,
         dateStr: formatDateTimeStr(now),
@@ -1658,16 +1949,12 @@ function doPost(e) {
       };
 
       if (isDuration) {
-        const mins = Math.max(1, parseInt(document.getElementById('input-duration').value, 10) || 10);
-        log.durationMin = mins;
+        log.durationMin = Math.max(1, parseInt(document.getElementById('input-duration').value, 10) || 10);
       } else {
-        const reps = Math.max(1, parseInt(document.getElementById('input-reps').value, 10) || 10);
-        const sets = Math.max(1, parseInt(document.getElementById('input-sets').value, 10) || 3);
-        const weightKg = Math.max(0, parseFloat(document.getElementById('input-weight').value) || 0);
         log.isBodyweight = draftIsBodyweight;
-        log.weightKg = draftIsBodyweight ? '' : weightKg;
-        log.reps = reps;
-        log.sets = sets;
+        log.weightKg = draftIsBodyweight ? '' : Math.max(0, parseFloat(document.getElementById('input-weight').value) || 0);
+        log.reps = Math.max(1, parseInt(document.getElementById('input-reps').value, 10) || 10);
+        log.sets = Math.max(1, parseInt(document.getElementById('input-sets').value, 10) || 3);
       }
 
       state.logs.unshift(log);
@@ -1676,7 +1963,6 @@ function doPost(e) {
       renderAll();
       showToast(`已记录 ${log.actionName}（+${dose.toFixed(2)} 剂量）`, 'emerald');
 
-      // 如已绑定表格，后台静默推送
       if (state.webhookUrl && state.webhookUrl.trim()) {
         sendSheetPost({ action: 'add', log: log }, true);
       }
@@ -1684,7 +1970,7 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 自定义项目管理
+     * 自定义项目添加 & 全量项目管理（编辑 / 删除 / 隐藏 / 恢复默认）
      * ============================================================================
      */
     function openCustomItemSheet() {
@@ -1730,21 +2016,276 @@ function doPost(e) {
       syncConfigQuietly();
     }
 
-    function requestDeleteCurrentCustomItem() {
-      if (!activeSheetItem || !activeSheetItem.isCustom) return;
-      const targetId = activeSheetItem.id;
-      const targetName = activeSheetItem.name;
-      closeSheet('sheet-logger');
+    function openManageItemsSheet() {
+      renderManageItemsSheet();
+      openSheet('sheet-manage-items');
+    }
+
+    function renderManageItemsSheet() {
+      const allCardio = getAllResolvedCardio();
+      const allStrength = getAllResolvedStrength();
+
+      const visibleCardio = allCardio.filter(c => !c.hidden);
+      const visibleStrength = allStrength.filter(s => !s.hidden);
+      const hiddenBuiltIns = [
+        ...allCardio.filter(c => c.hidden).map(c => ({ ...c, kind: 'cardio', tag: '有氧' })),
+        ...allStrength.filter(s => s.hidden).map(s => ({ ...s, kind: 'strength', tag: '力量' }))
+      ];
+
+      const sections = [];
+
+      // 1. 有氧与自定义项目
+      const cardioRows = [
+        ...visibleCardio.map(c => `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium text-textPrimary truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] text-textMuted truncate tabular">默认 ${c.defaultMin}分 · ${escapeHtml(c.hint || '内置有氧')}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openEditItemSheet('cardio', '${escapeAttr(c.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-textPrimary active:opacity-70">编辑</button>
+              <button type="button" onclick="requestRemoveItem('cardio', '${escapeAttr(c.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentRed active:opacity-70">隐藏</button>
+            </div>
+          </div>
+        `),
+        ...state.customItems.map(item => `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium text-textPrimary truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-textMuted truncate tabular">自定义 · ${item.type === 'duration' ? `默认${item.defaultVal}分` : `默认${item.defaultVal}次`}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openEditItemSheet('custom', '${escapeAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-textPrimary active:opacity-70">编辑</button>
+              <button type="button" onclick="requestRemoveItem('custom', '${escapeAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentRed active:opacity-70">删除</button>
+            </div>
+          </div>
+        `)
+      ];
+
+      sections.push(`
+        <div>
+          <div class="text-[12px] font-medium text-textSecondary mb-1.5 px-0.5">有氧与自定义项目</div>
+          <div class="bg-base border border-borderSubtle rounded-xl divide-y divide-borderSubtle overflow-hidden">
+            ${cardioRows.length ? cardioRows.join('') : '<div class="px-3.5 py-3 text-[12px] text-textMuted">暂无显示项目</div>'}
+          </div>
+        </div>
+      `);
+
+      // 2. 力量发力方向
+      const strengthRows = visibleStrength.map(s => `
+        <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[13px] font-medium text-textPrimary truncate">${escapeHtml(s.name)}</div>
+            <div class="text-[11px] text-textMuted truncate">${escapeHtml(s.hint || '内置发力方向')}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openEditItemSheet('strength', '${escapeAttr(s.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-textPrimary active:opacity-70">编辑</button>
+            <button type="button" onclick="requestRemoveItem('strength', '${escapeAttr(s.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentRed active:opacity-70">隐藏</button>
+          </div>
+        </div>
+      `);
+
+      sections.push(`
+        <div>
+          <div class="text-[12px] font-medium text-textSecondary mb-1.5 px-0.5">力量发力方向</div>
+          <div class="bg-base border border-borderSubtle rounded-xl divide-y divide-borderSubtle overflow-hidden">
+            ${strengthRows.length ? strengthRows.join('') : '<div class="px-3.5 py-3 text-[12px] text-textMuted">已全部隐藏</div>'}
+          </div>
+        </div>
+      `);
+
+      // 3. 已隐藏的内置项目
+      if (hiddenBuiltIns.length > 0) {
+        const hiddenRows = hiddenBuiltIns.map(item => `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 opacity-75">
+            <div class="min-w-0">
+              <div class="text-[13px] font-medium text-textSecondary truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-textMuted truncate">${item.tag} · 已隐藏</div>
+            </div>
+            <button type="button" onclick="restoreSingleHiddenItem('${escapeAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentEmerald shrink-0 active:opacity-70">恢复显示</button>
+          </div>
+        `);
+
+        sections.push(`
+          <div>
+            <div class="text-[12px] font-medium text-textMuted mb-1.5 px-0.5">已隐藏的内置项目</div>
+            <div class="bg-base border border-borderSubtle rounded-xl divide-y divide-borderSubtle overflow-hidden">
+              ${hiddenRows.join('')}
+            </div>
+          </div>
+        `);
+      }
+
+      document.getElementById('manage-items-body').innerHTML = sections.join('');
+      document.getElementById('btn-restore-default-items').classList.toggle('hidden', !hasAnyItemOverrides());
+    }
+
+    function openEditItemSheet(kind, id) {
+      let item = null;
+      if (kind === 'cardio') {
+        const base = DEFAULT_CARDIO.find(c => c.id === id);
+        if (base) item = getResolvedCardio(base);
+      } else if (kind === 'strength') {
+        const base = STRENGTH_PATTERNS.find(s => s.id === id);
+        if (base) item = getResolvedStrength(base);
+      } else {
+        item = state.customItems.find(c => c.id === id);
+      }
+      if (!item) return;
+
+      editingItemTarget = { kind, id };
+      document.getElementById('edit-item-title').textContent = kind === 'custom' ? '编辑自定义项目' : '编辑内置项目';
+      document.getElementById('edit-item-name').value = item.name || '';
+
+      const hintRow = document.getElementById('edit-item-hint-row');
+      const typeRow = document.getElementById('edit-item-type-row');
+      const defRow = document.getElementById('edit-item-default-row');
+      const removeBtn = document.getElementById('btn-edit-item-remove');
+
+      if (kind === 'cardio') {
+        hintRow.classList.remove('hidden');
+        document.getElementById('edit-item-hint').value = item.hint || '';
+        typeRow.classList.add('hidden');
+        defRow.classList.remove('hidden');
+        document.getElementById('edit-item-default-label').textContent = '默认时长 (分钟)';
+        document.getElementById('edit-item-default-val').value = item.defaultMin || 10;
+        removeBtn.textContent = '隐藏该项目';
+      } else if (kind === 'strength') {
+        hintRow.classList.remove('hidden');
+        document.getElementById('edit-item-hint').value = item.hint || '';
+        typeRow.classList.add('hidden');
+        defRow.classList.add('hidden');
+        removeBtn.textContent = '隐藏该项目';
+      } else {
+        hintRow.classList.add('hidden');
+        typeRow.classList.remove('hidden');
+        defRow.classList.remove('hidden');
+        setEditCustomType(item.type === 'reps' ? 'reps' : 'duration', item.defaultVal);
+        removeBtn.textContent = '删除该项目';
+      }
+
+      openSheet('sheet-edit-item');
+    }
+
+    function setEditCustomType(type, overrideVal) {
+      editCustomDraftType = type;
+      const btnD = document.getElementById('edit-type-duration');
+      const btnR = document.getElementById('edit-type-reps');
+      if (type === 'duration') {
+        btnD.className = 'py-2.5 rounded-xl bg-elevated border border-textSecondary text-[13px] font-medium text-textPrimary';
+        btnR.className = 'py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] font-medium text-textSecondary';
+        document.getElementById('edit-item-default-label').textContent = '默认时长 (分钟)';
+        document.getElementById('edit-item-default-val').value = overrideVal || 20;
+      } else {
+        btnR.className = 'py-2.5 rounded-xl bg-elevated border border-textSecondary text-[13px] font-medium text-textPrimary';
+        btnD.className = 'py-2.5 rounded-xl bg-base border border-borderSubtle text-[13px] font-medium text-textSecondary';
+        document.getElementById('edit-item-default-label').textContent = '默认每组次数';
+        document.getElementById('edit-item-default-val').value = overrideVal || 15;
+      }
+    }
+
+    function saveEditedItem() {
+      if (!editingItemTarget) return;
+      const name = document.getElementById('edit-item-name').value.trim();
+      if (!name) {
+        showToast('请输入项目名称', 'amber');
+        return;
+      }
+
+      const { kind, id } = editingItemTarget;
+      if (kind === 'custom') {
+        const target = state.customItems.find(c => c.id === id);
+        if (target) {
+          target.name = name;
+          target.type = editCustomDraftType;
+          target.defaultVal = Math.max(1, parseInt(document.getElementById('edit-item-default-val').value, 10) || 15);
+        }
+      } else if (kind === 'cardio') {
+        const hint = document.getElementById('edit-item-hint').value.trim();
+        const defMin = Math.max(1, parseInt(document.getElementById('edit-item-default-val').value, 10) || 10);
+        const prev = state.itemOverrides[id] || {};
+        state.itemOverrides[id] = { ...prev, name, hint, defaultMin: defMin };
+      } else if (kind === 'strength') {
+        const hint = document.getElementById('edit-item-hint').value.trim();
+        const prev = state.itemOverrides[id] || {};
+        state.itemOverrides[id] = { ...prev, name, hint };
+      }
+
+      editingItemTarget = null;
+      saveState();
+      closeSheet('sheet-edit-item');
+      renderAll();
+      showToast(`已保存「${name}」`, 'emerald');
+      syncConfigQuietly();
+    }
+
+    function requestRemoveEditingItem() {
+      if (!editingItemTarget) return;
+      const { kind, id } = editingItemTarget;
+      closeSheet('sheet-edit-item');
+      requestRemoveItem(kind, id);
+    }
+
+    function requestRemoveItem(kind, id) {
+      let itemName = '该项目';
+      if (kind === 'custom') {
+        const f = state.customItems.find(c => c.id === id);
+        if (f) itemName = f.name;
+      } else if (kind === 'cardio') {
+        const b = DEFAULT_CARDIO.find(c => c.id === id);
+        if (b) itemName = getResolvedCardio(b).name;
+      } else if (kind === 'strength') {
+        const b = STRENGTH_PATTERNS.find(s => s.id === id);
+        if (b) itemName = getResolvedStrength(b).name;
+      }
+
+      const isCustom = kind === 'custom';
       openConfirm(
-        '删除自定义项目',
-        `确定从面板中移除「${targetName}」吗？过往已保存的训练明细仍会保留。`,
-        '确认删除',
+        isCustom ? '删除自定义项目？' : '隐藏内置项目？',
+        isCustom
+          ? `确定删除「${itemName}」吗？历史训练明细与表格记录仍会完整保留。`
+          : `确定隐藏「${itemName}」吗？历史记录不会受影响，随时可在「管理项目」中恢复显示。`,
+        isCustom ? '确认删除' : '确认隐藏',
         'red',
         () => {
-          state.customItems = state.customItems.filter(c => c.id !== targetId);
+          if (isCustom) {
+            state.customItems = state.customItems.filter(c => c.id !== id);
+          } else {
+            const prev = state.itemOverrides[id] || {};
+            state.itemOverrides[id] = { ...prev, hidden: true };
+          }
           saveState();
           renderAll();
-          showToast(`已移除「${targetName}」`, 'sky');
+          showToast(isCustom ? `已删除「${itemName}」` : `已隐藏「${itemName}」`, 'sky');
+          syncConfigQuietly();
+        }
+      );
+    }
+
+    function restoreSingleHiddenItem(id) {
+      if (state.itemOverrides && state.itemOverrides[id]) {
+        delete state.itemOverrides[id].hidden;
+        if (Object.keys(state.itemOverrides[id]).length === 0) {
+          delete state.itemOverrides[id];
+        }
+      }
+      saveState();
+      renderAll();
+      showToast('已恢复显示', 'emerald');
+      syncConfigQuietly();
+    }
+
+    function requestRestoreDefaultItems() {
+      openConfirm(
+        '恢复默认内置项目？',
+        '将重新显示所有被隐藏的内置项目并还原其默认名称与提示（不会删除你的自定义项目及历史记录）。',
+        '恢复默认',
+        'emerald',
+        () => {
+          state.itemOverrides = {};
+          saveState();
+          renderAll();
+          showToast('已恢复默认项目', 'emerald');
           syncConfigQuietly();
         }
       );
@@ -1752,7 +2293,7 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 体重与基础设置交互
+     * 体重与目标参数交互
      * ============================================================================
      */
     function openBodyWeightModal() {
@@ -1783,7 +2324,6 @@ function doPost(e) {
       saveState();
       closeSheet('sheet-bodyweight');
       renderAll();
-      // 如果记录抽屉正在打开且处于自重模式，实时刷新提示文案
       if (!document.getElementById('sheet-logger').classList.contains('hidden') && draftIsBodyweight) {
         setStrengthMode(true);
       }
@@ -1819,7 +2359,7 @@ function doPost(e) {
     }
 
     function adjustWeeklyTarget(delta) {
-      const next = Math.max(1.0, Math.min(15.0, Math.round((state.weeklyTarget + delta) * 10) / 10));
+      const next = Math.max(1.0, Math.min(25.0, Math.round((state.weeklyTarget + delta) * 10) / 10));
       state.weeklyTarget = next;
       saveState();
       renderAll();
@@ -1828,7 +2368,7 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 删除记录（带确认并同步表格）
+     * 删除历史记录
      * ============================================================================
      */
     function requestDeleteLog(id) {
@@ -1853,14 +2393,15 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * Google 表格双向云同步引擎
+     * Google 表格双向云同步
      * ============================================================================
      */
     function getSerializableConfig() {
       return {
         bodyWeight: state.bodyWeight !== null ? String(state.bodyWeight) : '',
         weeklyTarget: String(state.weeklyTarget),
-        customItems: JSON.stringify(state.customItems || [])
+        customItems: JSON.stringify(state.customItems || []),
+        itemOverrides: JSON.stringify(state.itemOverrides || {})
       };
     }
 
@@ -1878,7 +2419,7 @@ function doPost(e) {
       }
     }
 
-    // 注意：不设置 Content-Type: application/json，避免触发 Safari/Chrome CORS 预检报错
+    // 不传 Content-Type 请求头以规避浏览器 CORS 预检报错
     async function sendSheetPost(payload, silent = false) {
       const url = (state.webhookUrl || '').trim();
       if (!url) {
@@ -1941,7 +2482,6 @@ function doPost(e) {
           throw new Error('返回数据格式无效');
         }
 
-        // 合并云端日志（以 id 去重）
         const map = new Map(state.logs.map(l => [String(l.id), l]));
         let added = 0;
 
@@ -1970,7 +2510,6 @@ function doPost(e) {
 
         state.logs = Array.from(map.values()).sort((a, b) => b.timestamp - a.timestamp);
 
-        // 恢复配置项
         if (data.config && typeof data.config === 'object') {
           if (data.config.bodyWeight !== undefined && data.config.bodyWeight !== '') {
             const bw = Number(data.config.bodyWeight);
@@ -1978,7 +2517,7 @@ function doPost(e) {
           }
           if (data.config.weeklyTarget !== undefined && data.config.weeklyTarget !== '') {
             const wt = Number(data.config.weeklyTarget);
-            if (!isNaN(wt) && wt > 0) state.weeklyTarget = wt;
+            if (!isNaN(wt) && wt >= 1.0 && wt <= 25.0) state.weeklyTarget = wt;
           }
           if (data.config.customItems) {
             try {
@@ -1986,11 +2525,19 @@ function doPost(e) {
               if (Array.isArray(parsedCustom)) state.customItems = parsedCustom;
             } catch (e) {}
           }
+          if (data.config.itemOverrides) {
+            try {
+              const parsedOverrides = JSON.parse(data.config.itemOverrides);
+              if (parsedOverrides && typeof parsedOverrides === 'object' && !Array.isArray(parsedOverrides)) {
+                state.itemOverrides = parsedOverrides;
+              }
+            } catch (e) {}
+          }
         }
 
         saveState();
         renderAll();
-        showToast(`拉取完成（合并新增 ${added} 条，共 ${state.logs.length} 条）`, 'emerald');
+        showToast(`拉取完成（新增 ${added} 条，共 ${state.logs.length} 条）`, 'emerald');
       } catch (err) {
         showToast('拉取失败，请检查表格部署权限与网址', 'red');
       } finally {
@@ -2007,21 +2554,16 @@ function doPost(e) {
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.select();
-      let copied = false;
       try {
-        copied = document.execCommand('copy');
+        document.execCommand('copy');
       } catch (e) {}
       document.body.removeChild(textarea);
-
-      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(APPS_SCRIPT_CODE).catch(() => {});
-      }
       showToast('Code.gs 已复制到剪贴板', 'emerald');
     }
 
     /**
      * ============================================================================
-     * 离线导出 / 导入 / 7 天模拟数据 / 清空数据
+     * 离线导出 / 导入 / 模拟数据 / 清空本地数据
      * ============================================================================
      */
     function triggerDownload(content, filename, mimeType) {
@@ -2050,7 +2592,6 @@ function doPost(e) {
         rows.push(headers.map(h => esc(l[h])).join(','));
       });
       const dateTag = new Date().toISOString().slice(0, 10);
-      // 加 UTF-8 BOM 防止 Excel 打开中文乱码
       triggerDownload('\uFEFF' + rows.join('\n'), `steady-logs-${dateTag}.csv`, 'text/csv;charset=utf-8');
       showToast('CSV 表格已导出', 'emerald');
     }
@@ -2085,7 +2626,7 @@ function doPost(e) {
     function requestLoadDemoData() {
       openConfirm(
         '载入 7 天模拟数据？',
-        '将写入包含赶路晨跑、30分钟慢跑与健身房多动作的 7 天样本数据（不会覆盖你的同步链接），方便你直观体验剂量槽、状态判断与真实上限。',
+        '将写入包含赶路晨跑、30分钟慢跑与健身房多动作的 7 天样本数据（不会覆盖同步链接），方便直接体验。',
         '载入体验',
         'emerald',
         loadDemoData
@@ -2097,19 +2638,13 @@ function doPost(e) {
       const H = 3600 * 1000;
       const D = 24 * H;
 
-      // 构造符合现实节奏的 7 天样本：3次10分钟赶路跑 + 1次30分钟跑 + 2次力量训练
       const demoLogs = [
-        // 今天 3 小时前：10分钟赶路跑 (0.50) -> 演示“日常激活完成，不影响后续加练”
         makeDemoLog(now - 3 * H, 'cardio', 'cardio_commute', '晨跑赶路', false, '', '', '', 10, 76.5, '', 0.50, '早上赶电车'),
-        // 1 天前晚上：力量组合
         makeDemoLog(now - 1 * D - 5 * H, 'strength', 'str_push_h', '往前推', true, '', 15, 3, '', 76.5, '刚好', 0.26, '跪姿俯卧撑'),
         makeDemoLog(now - 1 * D - 4.7 * H, 'strength', 'str_arms', '手臂 / 肩孤立', false, 10, 12, 3, '', 76.5, '', 0.26, '哑铃二头弯举'),
         makeDemoLog(now - 1 * D - 4.4 * H, 'strength', 'str_other', '夹腿 / 其他', false, 45, 15, 3, '', 76.5, '', 0.26, '大腿内夹'),
-        // 2 天前早上：赶路跑
         makeDemoLog(now - 2 * D - 2 * H, 'cardio', 'cardio_commute', '晨跑赶路', false, '', '', '', 10, 76.5, '', 0.50, ''),
-        // 3 天前：早一站下车慢跑 30 分钟
         makeDemoLog(now - 3 * D - 4 * H, 'cardio', 'cardio_easy', '有氧慢跑', false, '', '', '', 30, 76.8, '刚好', 1.00, '早一站下车跑回家'),
-        // 5 天前：晨跑 + 健身房主项
         makeDemoLog(now - 5 * D - 10 * H, 'cardio', 'cardio_commute', '晨跑赶路', false, '', '', '', 10, 76.8, '', 0.50, ''),
         makeDemoLog(now - 5 * D - 3 * H, 'strength', 'str_pulldown', '往下拉', false, 50, 10, 4, '', 76.8, '刚好', 0.34, '高位下拉'),
         makeDemoLog(now - 5 * D - 2.6 * H, 'strength', 'str_row', '往后拉', false, 45, 10, 3, '', 76.8, '', 0.26, '坐姿划船'),
@@ -2147,7 +2682,7 @@ function doPost(e) {
     function requestClearAllData() {
       openConfirm(
         '清空全部本地数据？',
-        '此操作会删除本设备上的所有训练明细、自定义项目和体重设置（不会删除你 Google 表格里已同步的云端记录）。',
+        '将删除本设备上的训练明细、自定义项目和体重设置（不会删除你 Google 表格里的云端记录）。',
         '彻底清空',
         'red',
         () => {
@@ -2163,15 +2698,19 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 弹窗、提示条与工具函数
+     * 弹窗、提示条与安全转义工具
      * ============================================================================
      */
     function openSheet(id) {
-      document.getElementById(id).classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeSheet(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      if (id === 'sheet-logger') editingLogId = null;
+      if (id === 'sheet-edit-item') editingItemTarget = null;
     }
 
     function handleBackdropClose(e, id) {
@@ -2231,7 +2770,14 @@ function doPost(e) {
         .replace(/"/g, '&quot;');
     }
 
-    // 初始化启动
+    function escapeAttr(str) {
+      return String(str === undefined || str === null ? '' : str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;');
+    }
+
+    // 启动初始化
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('code-gs-block').textContent = APPS_SCRIPT_CODE;
       renderAll();
