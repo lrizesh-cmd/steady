@@ -102,7 +102,7 @@
 </head>
 <body class="bg-black text-[#FAFAFA] min-h-screen m-0 p-0">
 
-  <!-- ==================== 主应用容器（仅包含 header / main / nav 三个直接子元素） ==================== -->
+  <!-- ==================== 主应用容器（严格仅包含 header / main / nav 三个直接子元素） ==================== -->
   <div id="app-shell" class="mx-auto w-full max-w-[430px] min-h-screen bg-[#09090B] flex flex-col relative sm:border-x sm:border-[#27272A]">
 
     <!-- 1. 顶部状态栏 -->
@@ -128,7 +128,7 @@
       <!-- ==================== TAB 1: 记录 ==================== -->
       <div id="view-record" class="space-y-4">
 
-        <!-- 零焦虑状态结论卡 -->
+        <!-- 1. 零焦虑状态结论卡 + 今日剂量双刻度区间条 -->
         <section class="bg-card border border-borderSubtle rounded-2xl p-4">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <span id="verdict-tag" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-accentAmber/15 text-accentAmber">
@@ -144,13 +144,42 @@
             不需要猛练，跑个 10 分钟或做几组自重动作就能顺畅接回节奏。
           </p>
 
-          <div class="mt-3.5 pt-3 border-t border-borderSubtle flex items-center justify-between text-[12px] text-textMuted tabular">
-            <span>今日剂量：<strong id="verdict-today-dose" class="text-textPrimary font-medium">0.00 / 0.90</strong></span>
-            <span>近7天有效天：<strong id="verdict-active-days" class="text-textPrimary font-medium">0天</strong></span>
+          <!-- 今日剂量双刻度区间条（0% ~ 155%+，清晰区分到位与超额） -->
+          <div class="mt-3.5 pt-3 border-t border-borderSubtle space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[12px] tabular">
+              <div class="flex items-center gap-1.5">
+                <span class="text-textMuted">今日</span>
+                <strong id="today-bar-val" class="text-[14px] font-semibold text-textPrimary">0.00</strong>
+              </div>
+              <span id="today-bar-status" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-elevated text-textMuted">未开始</span>
+            </div>
+
+            <div class="relative h-2.5 w-full rounded-full bg-elevated overflow-hidden">
+              <!-- 到位区微弱底色 -->
+              <div id="today-zone-solid-bg" class="absolute inset-y-0 bg-accentEmerald/10" style="left: 64.5%; width: 22.6%;"></div>
+              <!-- 超额区微弱底色 -->
+              <div id="today-zone-over-bg" class="absolute inset-y-0 right-0 bg-accentSky/10" style="left: 87.1%;"></div>
+              <!-- 主进度填充 -->
+              <div id="today-bar-fill-main" class="absolute inset-y-0 left-0 bg-accentAmber transition-all duration-300" style="width: 0%;"></div>
+              <!-- 超额部分天蓝填充 -->
+              <div id="today-bar-fill-over" class="absolute inset-y-0 bg-accentSky transition-all duration-300" style="left: 64.5%; width: 0%;"></div>
+              <!-- 刻度 1：到位线 -->
+              <div id="today-tick-std" class="absolute inset-y-0 w-[1.5px] bg-[#FAFAFA]/60 z-10" style="left: 64.5%;"></div>
+              <!-- 刻度 2：超额线 -->
+              <div id="today-tick-over" class="absolute inset-y-0 w-[1.5px] bg-accentSky/85 z-10" style="left: 87.1%;"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-[11px] text-textMuted tabular">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span>到位线 <strong id="today-label-std" class="text-textSecondary font-medium">1.13</strong></span>
+                <span>超额线 <strong id="today-label-over" class="text-accentSky font-medium">1.53</strong></span>
+              </div>
+              <span class="shrink-0">近7天有效 <strong id="verdict-active-days" class="text-textPrimary font-medium">0天</strong></span>
+            </div>
           </div>
         </section>
 
-        <!-- 近 7 天累计剂量槽 -->
+        <!-- 2. 近 7 天累计剂量区间刻度槽（满宽 130%，打破填满强迫症） -->
         <section class="bg-card border border-borderSubtle rounded-2xl p-4">
           <div class="flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-2">
@@ -164,11 +193,38 @@
             </div>
           </div>
 
-          <!-- 10 段平铺进度条 -->
-          <div id="dose-segments" class="grid grid-cols-10 gap-1 mb-3.5"></div>
+          <!-- 0% ~ 130% 区间刻度槽 -->
+          <div class="relative h-3 w-full rounded-full bg-elevated overflow-hidden">
+            <!-- 80% ~ 100% 基本到位区底色 -->
+            <div class="absolute inset-y-0 bg-accentEmerald/10" style="left: 61.54%; width: 15.38%;"></div>
+            <!-- 100% ~ 130% 满额与超额区底色 -->
+            <div class="absolute inset-y-0 right-0 bg-accentSky/10" style="left: 76.92%;"></div>
+            <!-- 主进度填充（0 ~ 100%） -->
+            <div id="week-bar-fill-main" class="absolute inset-y-0 left-0 bg-accentAmber transition-all duration-300" style="width: 0%;"></div>
+            <!-- 超出 100% 基准的天蓝色延伸段 -->
+            <div id="week-bar-fill-over" class="absolute inset-y-0 bg-accentSky transition-all duration-300" style="left: 76.92%; width: 0%;"></div>
+            <!-- 刻度线：80% 基本到位 (61.54%) -->
+            <div class="absolute inset-y-0 w-[1.5px] bg-[#FAFAFA]/40 z-10" style="left: 61.54%;"></div>
+            <!-- 刻度线：100% 基准 (76.92%) -->
+            <div class="absolute inset-y-0 w-[1.5px] bg-[#FAFAFA]/75 z-10" style="left: 76.92%;"></div>
+            <!-- 刻度线：120% 超额 (92.31%) -->
+            <div class="absolute inset-y-0 w-[1.5px] bg-accentSky/85 z-10" style="left: 92.31%;"></div>
+          </div>
+
+          <!-- 三段刻度图例 -->
+          <div class="flex items-center justify-between gap-1 flex-wrap text-[10px] text-textMuted tabular mt-2">
+            <span>80% 基本到位 (<span id="week-tick-80" class="text-textSecondary font-medium">3.6</span>)</span>
+            <span>100% 基准 (<span id="week-tick-100" class="text-textPrimary font-medium">4.5</span>)</span>
+            <span>120% 超额 (<span id="week-tick-120" class="text-accentSky font-medium">5.4</span>)</span>
+          </div>
+
+          <!-- 极简节奏提示 -->
+          <p id="week-rhythm-hint" class="mt-2.5 text-[11px] text-textSecondary leading-relaxed tabular">
+            近7天已练 0 天 / 预设每周 4 练（含 3 天休息）· 距基本到位还差 3.6
+          </p>
 
           <!-- 近 7 天真实汇总 -->
-          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-borderSubtle">
+          <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-borderSubtle">
             <div>
               <div class="text-[11px] text-textMuted">有氧时长 (分)</div>
               <div id="sum-7d-cardio" class="mt-0.5 text-[15px] font-semibold text-textPrimary tabular">0</div>
@@ -184,7 +240,7 @@
           </div>
         </section>
 
-        <!-- 有氧与时长项目 + 自定义项目 -->
+        <!-- 3. 有氧与时长项目 + 自定义项目 -->
         <section>
           <div class="flex items-center justify-between mb-2 px-0.5">
             <h2 class="text-[12px] font-medium text-textMuted">有氧与时长项目</h2>
@@ -195,7 +251,7 @@
           <div id="cardio-grid" class="grid grid-cols-2 gap-2"></div>
         </section>
 
-        <!-- 8 大固定力量动作方向 -->
+        <!-- 4. 8 大固定力量动作方向 -->
         <section>
           <div class="flex items-center justify-between mb-2 px-0.5">
             <h2 class="text-[12px] font-medium text-textMuted">力量动作 · 按发力方向</h2>
@@ -278,11 +334,11 @@
 
           <div class="border-t border-borderSubtle"></div>
 
-          <!-- 近 7 天目标剂量 -->
-          <div>
+          <!-- 近 7 天基准目标 + 每周训练节奏 -->
+          <div class="space-y-3.5">
             <div class="flex items-center justify-between gap-3">
               <div>
-                <div class="text-[14px] text-textPrimary">近 7 天目标剂量</div>
+                <div class="text-[14px] text-textPrimary">近 7 天基准目标</div>
                 <div class="text-[11px] text-textMuted mt-0.5">可调范围 1.0 – 25.0（步进 0.5）</div>
               </div>
               <div class="flex items-center gap-2">
@@ -291,8 +347,36 @@
                 <button type="button" onclick="adjustWeeklyTarget(0.5)" class="w-9 h-9 rounded-xl bg-elevated border border-borderSubtle text-[16px] font-medium text-textPrimary active:opacity-70">+</button>
               </div>
             </div>
-            <div id="setting-threshold-hint" class="mt-2.5 text-[11px] text-textSecondary leading-relaxed bg-elevated/60 border border-borderSubtle rounded-xl px-3 py-2 tabular">
-              当前自动换算：每日参考线 0.90 · 高负荷恢复线 1.40
+
+            <!-- 每周训练节奏四档分段选择器 -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[13px] text-textPrimary">每周训练节奏</span>
+                <span class="text-[11px] text-textMuted">自动留出休息日配额</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" onclick="setWeeklyDays(3)" data-days="3" class="rhythm-btn py-2 px-1 rounded-xl bg-base border border-borderSubtle text-center transition-colors active:opacity-75">
+                  <div class="text-[12px] font-medium text-textSecondary">3天/周</div>
+                  <div class="text-[10px] text-textMuted mt-0.5">练3休4</div>
+                </button>
+                <button type="button" onclick="setWeeklyDays(3.5)" data-days="3.5" class="rhythm-btn py-2 px-1 rounded-xl bg-base border border-borderSubtle text-center transition-colors active:opacity-75">
+                  <div class="text-[12px] font-medium text-textSecondary">隔天练</div>
+                  <div class="text-[10px] text-textMuted mt-0.5">练一休一</div>
+                </button>
+                <button type="button" onclick="setWeeklyDays(4)" data-days="4" class="rhythm-btn py-2 px-1 rounded-xl bg-elevated border border-textSecondary text-center transition-colors active:opacity-75">
+                  <div class="text-[12px] font-medium text-textPrimary">4天/周</div>
+                  <div class="text-[10px] text-textSecondary mt-0.5">练4休3</div>
+                </button>
+                <button type="button" onclick="setWeeklyDays(5)" data-days="5" class="rhythm-btn py-2 px-1 rounded-xl bg-base border border-borderSubtle text-center transition-colors active:opacity-75">
+                  <div class="text-[12px] font-medium text-textSecondary">5天/周</div>
+                  <div class="text-[10px] text-textMuted mt-0.5">练5休2</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 实时联动换算说明 -->
+            <div id="setting-threshold-hint" class="text-[11px] text-textSecondary leading-relaxed bg-elevated/60 border border-borderSubtle rounded-xl px-3 py-2.5 tabular">
+              按每周 4 练（含 3 天休息）：单日到位 1.13 · 单日超额 1.53 · 7天基本到位 3.6 / 满额 4.5 / 超额 5.4
             </div>
           </div>
         </section>
@@ -609,7 +693,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-[16px] font-semibold text-textPrimary">管理训练项目</h3>
-            <p class="text-[11px] text-textMuted mt-0.5">删除或隐藏项目均不会删除已有训练记录</p>
+            <p class="text-[11px] text-textMuted mt-0.5">删除项目不会影响已有训练记录，内置项目可随时恢复</p>
           </div>
           <button type="button" onclick="closeSheet('sheet-manage-items')" class="w-8 h-8 rounded-full bg-elevated text-textSecondary flex items-center justify-center text-sm active:opacity-70">✕</button>
         </div>
@@ -618,7 +702,7 @@
       <!-- 列表容器由 JS 动态渲染 -->
       <div id="manage-items-body" class="space-y-4"></div>
 
-      <!-- 恢复默认项目按钮（仅在存在内置改名或隐藏时显示） -->
+      <!-- 恢复默认项目按钮（仅在存在内置改名或移出时显示） -->
       <button type="button" id="btn-restore-default-items" onclick="requestRestoreDefaultItems()" class="hidden w-full py-3 rounded-xl bg-elevated border border-borderSubtle text-[13px] font-medium text-accentSky active:opacity-70">
         恢复默认项目
       </button>
@@ -723,12 +807,14 @@
   <script>
     /**
      * ============================================================================
-     * STEADY — 核心配置、动态剂量判定引擎、项目与明细编辑、Google 表格双向同步
+     * STEADY — 核心配置、每周节奏联动剂量引擎、双刻度区间槽与 Google 表格双向同步
      * ============================================================================
      */
 
+    // 严格保持原有 localStorage 键名，确保 100% 向后兼容
     const STORAGE_KEY = 'steady_fitness_terminal_v1';
     const DAY_RESET_HOUR = 4; // 凌晨 04:00 作为自然日分界线
+    const ALLOWED_WEEKLY_DAYS = [3, 3.5, 4, 5];
 
     // 3 个内置有氧项目
     const DEFAULT_CARDIO = [
@@ -749,7 +835,7 @@
       { id: 'str_other', name: '夹腿 / 其他', hint: '内收外展 / 核心 / 杂项' }
     ];
 
-    // Google Apps Script 后端代码（Logs 与 Config 表头与既有版本严格一致，add 自动按 id 覆写）
+    // Google Apps Script 后端代码（Logs 15列与 Config 2列与既有版本严格一致，无需重新部署）
     const APPS_SCRIPT_CODE = `const LOG_HEADERS = [
   'id', 'timestamp', 'dateStr', 'category', 'actionId', 'actionName',
   'isBodyweight', 'weightKg', 'reps', 'sets', 'durationMin',
@@ -922,11 +1008,17 @@ function doPost(e) {
       return {
         bodyWeight: null,
         weeklyTarget: 4.5,
+        weeklyDays: 4, // 默认每周 4 练（含 3 天休息）
         webhookUrl: '',
         customItems: [],
         itemOverrides: {},
         logs: []
       };
+    }
+
+    function normalizeWeeklyDays(val) {
+      const n = Number(val);
+      return ALLOWED_WEEKLY_DAYS.includes(n) ? n : 4;
     }
 
     function loadState() {
@@ -939,7 +1031,7 @@ function doPost(e) {
           ? { ...parsed.itemOverrides }
           : {};
 
-        // 兼容可能存在的旧版 hiddenItemIds 字段
+        // 兼容旧版可能存在的 hiddenItemIds
         if (Array.isArray(parsed.hiddenItemIds)) {
           parsed.hiddenItemIds.forEach(hid => {
             overrides[hid] = { ...(overrides[hid] || {}), hidden: true };
@@ -952,6 +1044,7 @@ function doPost(e) {
             ? Number(parsed.bodyWeight)
             : null,
           weeklyTarget: (wt >= 1.0 && wt <= 25.0) ? wt : 4.5,
+          weeklyDays: normalizeWeeklyDays(parsed.weeklyDays),
           webhookUrl: typeof parsed.webhookUrl === 'string' ? parsed.webhookUrl : '',
           customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
           itemOverrides: overrides,
@@ -972,7 +1065,7 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 项目配置解析辅助函数（支持内置项改名/改提示/隐藏/恢复）
+     * 项目配置解析辅助函数（支持内置项改名/改提示/移出/一键恢复）
      * ============================================================================
      */
     function getResolvedCardio(base) {
@@ -1008,9 +1101,17 @@ function doPost(e) {
       return state.itemOverrides && Object.keys(state.itemOverrides).length > 0;
     }
 
+    // 格式化内置有氧项目在「管理训练项目」里的副标题，避免「默认 10分」重复拼接
+    function formatCardioManageSubtitle(c) {
+      const rawHint = (c.hint || '').trim();
+      if (!rawHint) return `默认 ${c.defaultMin}分 · 内置有氧`;
+      const stripped = rawHint.replace(/^默认\s*\d+\s*分\s*[·•\-—]?\s*/, '').trim();
+      return stripped ? `默认 ${c.defaultMin}分 · ${stripped}` : `默认 ${c.defaultMin}分`;
+    }
+
     /**
      * ============================================================================
-     * 时间、凌晨 4 点日界线与剂量动态算法
+     * 时间、凌晨 4 点日界线与「周目标 + 每周节奏」联动阈值计算
      * ============================================================================
      */
     function getFitnessDayKey(ts) {
@@ -1080,6 +1181,11 @@ function doPost(e) {
       return `${diffDays}天前`;
     }
 
+    function formatDaysNum(n) {
+      const val = Math.round(Number(n) * 10) / 10;
+      return Number.isInteger(val) ? String(val) : val.toFixed(1);
+    }
+
     function calcDurationBaseDose(min) {
       const m = Number(min) || 0;
       if (m <= 0) return 0;
@@ -1105,28 +1211,41 @@ function doPost(e) {
       return Math.round((Number(val) || 0) * 100) / 100;
     }
 
-    // 随周目标动态计算的每日参考线与恢复触发线
-    function getDynamicThresholds(weeklyTargetInput) {
+    // 核心联动算法：由 weeklyTarget 与 weeklyDays 统一推导所有日/周阈值，彻底消灭死循环
+    function getDynamicThresholds(weeklyTargetInput, weeklyDaysInput) {
       const weeklyTarget = Number(weeklyTargetInput) > 0 ? Number(weeklyTargetInput) : 4.5;
-      const dailyTarget = roundDose(weeklyTarget / 5);
-      const heavyThreshold = roundDose(Math.max(1.4, dailyTarget * 1.45));
-      const hardTriggerThreshold = roundDose(Math.max(0.8, dailyTarget * 0.85));
-      const activationCutoff = roundDose(dailyTarget * 0.55);
-      return { weeklyTarget, dailyTarget, heavyThreshold, hardTriggerThreshold, activationCutoff };
+      const weeklyDays = normalizeWeeklyDays(weeklyDaysInput);
+
+      const dailyStandard = roundDose(weeklyTarget / weeklyDays);
+      const dailyAlmost = roundDose(dailyStandard * 0.85);
+      const dailyOverload = roundDose(Math.max(1.4, dailyStandard * 1.35));
+      const dailyHardTrigger = roundDose(Math.max(0.8, dailyStandard * 0.95));
+      const activationCutoff = roundDose(dailyStandard * 0.55);
+
+      const weeklySolidFloor = roundDose(weeklyTarget * 0.80);
+      const weeklySurplus = roundDose(weeklyTarget * 1.20);
+      const restDaysBudget = Math.round((7 - weeklyDays) * 10) / 10;
+
+      return {
+        weeklyTarget,
+        weeklyDays,
+        dailyStandard,
+        dailyAlmost,
+        dailyOverload,
+        dailyHardTrigger,
+        activationCutoff,
+        weeklySolidFloor,
+        weeklySurplus,
+        restDaysBudget
+      };
     }
 
-    // 核心统计与 7 级状态判定引擎
+    // 核心统计与 10 级自洽状态判断引擎
     function computeMetricsAndVerdict() {
       const now = Date.now();
       const todayKey = getFitnessDayKey(now);
       const logs = state.logs;
-      const {
-        weeklyTarget,
-        dailyTarget,
-        heavyThreshold,
-        hardTriggerThreshold,
-        activationCutoff
-      } = getDynamicThresholds(state.weeklyTarget);
+      const t = getDynamicThresholds(state.weeklyTarget, state.weeklyDays);
 
       let todayDose = 0;
       let todayHasHard = false;
@@ -1160,6 +1279,7 @@ function doPost(e) {
           if (log.effort === '吃力') todayHasHard = true;
         }
 
+        // 近 168 小时滚动统计
         if (now - ts <= 168 * 3600 * 1000 && ts <= now + 300000) {
           rolling7dDose += dose;
           rolling7dSessions += 1;
@@ -1175,73 +1295,107 @@ function doPost(e) {
       todayDose = roundDose(todayDose);
       rolling7dDose = roundDose(rolling7dDose);
 
-      // 最近一次高负荷日
+      // 最近一次高负荷日 & 最近一次到位日
       let latestHeavyTs = null;
+      let latestSolidTs = null;
       Object.keys(dayAgg).forEach(k => {
         const info = dayAgg[k];
-        if (info.dose >= heavyThreshold || (info.hasHard && info.dose >= hardTriggerThreshold)) {
+        if (info.dose >= t.dailyOverload || (info.hasHard && info.dose >= t.dailyHardTrigger)) {
           if (latestHeavyTs === null || info.latestTs > latestHeavyTs) {
             latestHeavyTs = info.latestTs;
+          }
+        }
+        if (info.dose >= t.dailyAlmost) {
+          if (latestSolidTs === null || info.latestTs > latestSolidTs) {
+            latestSolidTs = info.latestTs;
           }
         }
       });
 
       const lastHeavyHours = latestHeavyTs !== null ? Math.max(0, (now - latestHeavyTs) / 3600000) : null;
+      const lastSolidHours = latestSolidTs !== null ? Math.max(0, (now - latestSolidTs) / 3600000) : null;
       const hoursSinceLastLog = latestLogTs !== null ? Math.max(0, (now - latestLogTs) / 3600000) : null;
 
+      const todayIsOverload = todayDose >= t.dailyOverload || (todayHasHard && todayDose >= t.dailyHardTrigger);
+      const todayPct = t.dailyStandard > 0 ? Math.round((todayDose / t.dailyStandard) * 100) : 0;
+      const weekPct = t.weeklyTarget > 0 ? Math.round((rolling7dDose / t.weeklyTarget) * 100) : 0;
+      const remDaily = roundDose(Math.max(0, t.dailyStandard - todayDose));
+      const daysText = formatDaysNum(t.weeklyDays);
+      const restText = formatDaysNum(t.restDaysBudget);
+
+      // 10 级自洽优先级判定
       let verdict = null;
-      if (todayDose >= heavyThreshold || (todayHasHard && todayDose >= hardTriggerThreshold)) {
+      if (todayIsOverload) {
         verdict = {
-          tag: '高负荷达标',
+          tag: '超额 · 进恢复期',
           tone: 'sky',
-          title: '今日训练已拉满 · 进入恢复期',
-          desc: '消耗非常到位，接下来 24–48 小时安心吃饭睡觉，明天完全不用练。'
+          title: '今日已超额拉满 · 进入恢复期',
+          desc: `消耗非常到位，明天放心休整。按每周 ${daysText} 练节奏本就自带 ${restText} 天休息配额，歇着完全不影响周目标。`
         };
-      } else if (todayDose >= dailyTarget) {
+      } else if (todayDose >= t.dailyStandard) {
         verdict = {
-          tag: '今日达标',
+          tag: '今日已到位',
           tone: 'emerald',
-          title: '今日训练量已达标',
-          desc: `已达到今日参考线（${dailyTarget.toFixed(2)}），可以直接收工；状态特别好再考虑加练。`
+          title: '今日训练已到位 · 可直接收工',
+          desc: `已达到单日到位线（${t.dailyStandard.toFixed(2)}），今天直接收工就很扎实；状态极好再考虑冲超额（${t.dailyOverload.toFixed(2)}）。`
         };
-      } else if (todayDose > 0 && todayDose < dailyTarget) {
-        const remaining = roundDose(dailyTarget - todayDose);
-        if (todayDose <= activationCutoff) {
+      } else if (todayDose >= t.dailyAlmost) {
+        verdict = {
+          tag: '接近到位',
+          tone: 'emerald',
+          title: '今日接近到位 · 收工也很稳',
+          desc: `已完成单日参考的 ${todayPct}%（距到位线仅差 ${remDaily.toFixed(2)}），不想硬凑直接收工完全没问题。`
+        };
+      } else if (todayDose > 0 && todayDose < t.dailyAlmost) {
+        if (todayDose < t.activationCutoff) {
           verdict = {
             tag: '日常激活',
             tone: 'amber',
             title: '日常激活完成 · 不影响后续加练',
-            desc: `短时激活不占恢复额度，距今日参考线还差 ${remaining.toFixed(2)}，方便时可继续加练。`
+            desc: `短时激活不占恢复额度，距今日到位线（${t.dailyStandard.toFixed(2)}）还差 ${remDaily.toFixed(2)}，方便时可继续加练。`
           };
         } else {
-          const pct = Math.round((todayDose / dailyTarget) * 100);
           verdict = {
             tag: '推进中',
             tone: 'amber',
-            title: `今日推进中 · 距参考线还差 ${remaining.toFixed(2)}`,
-            desc: `已完成今日参考线的 ${pct}%，状态允许可以再补一组或散步收尾。`
+            title: `今日推进中 · 距到位线还差 ${remDaily.toFixed(2)}`,
+            desc: `已完成单日参考的 ${todayPct}%，状态允许可以再补几组或轻松收尾。`
           };
         }
       } else if (todayDose === 0 && lastHeavyHours !== null && lastHeavyHours <= 40) {
         verdict = {
           tag: '恢复窗口',
           tone: 'sky',
-          title: '恢复窗口中 · 今天不练问题不大',
-          desc: `上一波高负荷还在超量恢复期（距今约 ${Math.round(lastHeavyHours)} 小时），今天休息就是在长体能。`
+          title: '高负荷恢复中 · 今天安心休息',
+          desc: `上一波超额/高负荷距今约 ${Math.round(lastHeavyHours)} 小时。按每周 ${daysText} 练节奏本就自带 ${restText} 天休息日，今天歇着完全不影响 7 天达标。`
         };
-      } else if (todayDose === 0 && rolling7dDose >= weeklyTarget) {
+      } else if (todayDose === 0 && t.weeklyDays <= 3.5 && lastSolidHours !== null && lastSolidHours <= 32) {
         verdict = {
-          tag: '底盘已稳',
+          tag: '节奏休息日',
+          tone: 'sky',
+          title: '节奏休息日 · 昨日已练到位',
+          desc: `上次到位训练距今约 ${Math.round(lastSolidHours)} 小时。按每周 ${daysText} 练的隔天节奏，今天本就是休息日，彻底歇着或轻度激活均可。`
+        };
+      } else if (todayDose === 0 && rolling7dDose >= t.weeklyTarget) {
+        verdict = {
+          tag: '满额稳固',
           tone: 'emerald',
-          title: '本周底盘已稳 · 随心情决定',
-          desc: `近 7 天累计剂量已达标（${rolling7dDose.toFixed(1)} / ${weeklyTarget.toFixed(1)}），今天想练就去巩固，歇着也毫无负担。`
+          title: '本周基准已满额 · 随心情决定',
+          desc: `近 7 天累计已达 ${rolling7dDose.toFixed(1)} / ${t.weeklyTarget.toFixed(1)}（${weekPct}%），今天想练就去巩固超额，想彻底歇着也毫无负担。`
+        };
+      } else if (todayDose === 0 && rolling7dDose >= t.weeklySolidFloor) {
+        verdict = {
+          tag: '底盘基本到位',
+          tone: 'emerald',
+          title: `本周已达 ${weekPct}% · 毫无压力`,
+          desc: `近 7 天累计已跨过 80% 基本到位线（${t.weeklySolidFloor.toFixed(1)}），不用为了凑整数硬练，今天歇着或轻松动一动都行。`
         };
       } else if (todayDose === 0 && hoursSinceLastLog !== null && hoursSinceLastLog <= 64) {
         verdict = {
           tag: '体能充沛',
           tone: 'emerald',
           title: '体能充沛 · 适合动一动',
-          desc: `距离上次记录已过 ${Math.round(hoursSinceLastLog)} 小时，方便的话可以跑一圈或推几组器械。`
+          desc: `距离上次记录已过 ${Math.round(hoursSinceLastLog)} 小时，身体状态在线，方便的话可以去跑一圈或推几组器械。`
         };
       } else {
         verdict = {
@@ -1253,16 +1407,18 @@ function doPost(e) {
       }
 
       return {
+        ...t,
         todayDose,
-        dailyTarget,
-        heavyThreshold,
+        todayHasHard,
+        todayIsOverload,
+        todayPct,
+        weekPct,
         rolling7dDose,
         rolling7dCardioMin,
         rolling7dSets,
         rolling7dSessions,
         activeDays7d: rolling7dDaysSet.size,
         hoursSinceLastLog,
-        weeklyTarget,
         verdict
       };
     }
@@ -1333,7 +1489,7 @@ function doPost(e) {
     function renderRecordTab() {
       const m = computeMetricsAndVerdict();
 
-      // 1. 状态结论卡
+      // 1. 顶部结论卡文案
       const toneStyles = {
         emerald: 'bg-accentEmerald/15 text-accentEmerald',
         amber: 'bg-accentAmber/15 text-accentAmber',
@@ -1345,7 +1501,6 @@ function doPost(e) {
 
       document.getElementById('verdict-title').textContent = m.verdict.title;
       document.getElementById('verdict-desc').textContent = m.verdict.desc;
-      document.getElementById('verdict-today-dose').textContent = `${m.todayDose.toFixed(2)} / ${m.dailyTarget.toFixed(2)}`;
       document.getElementById('verdict-active-days').textContent = `${m.activeDays7d}天`;
 
       const timeHint = document.getElementById('verdict-time-hint');
@@ -1359,29 +1514,142 @@ function doPost(e) {
         timeHint.textContent = `${Math.floor(m.hoursSinceLastLog / 24)}天前记录`;
       }
 
-      // 2. 近 7 天累计剂量槽
+      // 1b. 今日剂量双刻度区间条（0% ~ 155%+）
+      document.getElementById('today-bar-val').textContent = m.todayDose.toFixed(2);
+      document.getElementById('today-label-std').textContent = m.dailyStandard.toFixed(2);
+      document.getElementById('today-label-over').textContent = m.dailyOverload.toFixed(2);
+
+      const todayBarMax = Math.max(m.dailyStandard * 1.55, m.dailyOverload * 1.15);
+      const stdTickPct = Math.min(82, (m.dailyStandard / todayBarMax) * 100);
+      const overTickPct = Math.min(94, (m.dailyOverload / todayBarMax) * 100);
+      const todayTotalPct = todayBarMax > 0 ? Math.min(100, (m.todayDose / todayBarMax) * 100) : 0;
+
+      document.getElementById('today-tick-std').style.left = `${stdTickPct.toFixed(2)}%`;
+      document.getElementById('today-tick-over').style.left = `${overTickPct.toFixed(2)}%`;
+
+      const solidBg = document.getElementById('today-zone-solid-bg');
+      solidBg.style.left = `${stdTickPct.toFixed(2)}%`;
+      solidBg.style.width = `${Math.max(0, overTickPct - stdTickPct).toFixed(2)}%`;
+      document.getElementById('today-zone-over-bg').style.left = `${overTickPct.toFixed(2)}%`;
+
+      const todayStatusEl = document.getElementById('today-bar-status');
+      const todayFillMain = document.getElementById('today-bar-fill-main');
+      const todayFillOver = document.getElementById('today-bar-fill-over');
+
+      let todayStatusText = '未开始';
+      let todayStatusCls = 'bg-elevated text-textMuted';
+
+      if (m.todayDose <= 0) {
+        todayFillMain.style.width = '0%';
+        todayFillOver.style.width = '0%';
+      } else if (m.todayIsOverload) {
+        todayStatusText = '已超额';
+        todayStatusCls = 'bg-accentSky/15 text-accentSky';
+        if (todayTotalPct > stdTickPct) {
+          todayFillMain.className = 'absolute inset-y-0 left-0 bg-accentEmerald transition-all duration-300';
+          todayFillMain.style.width = `${stdTickPct.toFixed(2)}%`;
+          todayFillOver.style.left = `${stdTickPct.toFixed(2)}%`;
+          todayFillOver.style.width = `${Math.max(0, todayTotalPct - stdTickPct).toFixed(2)}%`;
+        } else {
+          // 吃力体感提前触发高负荷时，整段亮天蓝清晰提示
+          todayFillMain.className = 'absolute inset-y-0 left-0 bg-accentSky rounded-r-full transition-all duration-300';
+          todayFillMain.style.width = `${todayTotalPct.toFixed(2)}%`;
+          todayFillOver.style.width = '0%';
+        }
+      } else if (m.todayDose >= m.dailyStandard) {
+        todayStatusText = '已到位';
+        todayStatusCls = 'bg-accentEmerald/15 text-accentEmerald';
+        todayFillMain.className = 'absolute inset-y-0 left-0 bg-accentEmerald rounded-r-full transition-all duration-300';
+        todayFillMain.style.width = `${todayTotalPct.toFixed(2)}%`;
+        todayFillOver.style.width = '0%';
+      } else if (m.todayDose >= m.dailyAlmost) {
+        todayStatusText = '接近到位';
+        todayStatusCls = 'bg-accentEmerald/15 text-accentEmerald';
+        todayFillMain.className = 'absolute inset-y-0 left-0 bg-accentEmerald rounded-r-full transition-all duration-300';
+        todayFillMain.style.width = `${todayTotalPct.toFixed(2)}%`;
+        todayFillOver.style.width = '0%';
+      } else if (m.todayDose < m.activationCutoff) {
+        todayStatusText = '日常激活';
+        todayStatusCls = 'bg-accentAmber/15 text-accentAmber';
+        todayFillMain.className = 'absolute inset-y-0 left-0 bg-accentAmber rounded-r-full transition-all duration-300';
+        todayFillMain.style.width = `${todayTotalPct.toFixed(2)}%`;
+        todayFillOver.style.width = '0%';
+      } else {
+        todayStatusText = '推进中';
+        todayStatusCls = 'bg-accentAmber/15 text-accentAmber';
+        todayFillMain.className = 'absolute inset-y-0 left-0 bg-accentAmber rounded-r-full transition-all duration-300';
+        todayFillMain.style.width = `${todayTotalPct.toFixed(2)}%`;
+        todayFillOver.style.width = '0%';
+      }
+
+      todayStatusEl.textContent = todayStatusText;
+      todayStatusEl.className = `px-1.5 py-0.5 rounded text-[10px] font-medium ${todayStatusCls}`;
+
+      // 2. 近 7 天累计剂量区间刻度槽（满宽 = weeklyTarget * 1.30）
       document.getElementById('dose-bar-current').textContent = m.rolling7dDose.toFixed(1);
       document.getElementById('dose-bar-target').textContent = m.weeklyTarget.toFixed(1);
+      document.getElementById('week-tick-80').textContent = m.weeklySolidFloor.toFixed(1);
+      document.getElementById('week-tick-100').textContent = m.weeklyTarget.toFixed(1);
+      document.getElementById('week-tick-120').textContent = m.weeklySurplus.toFixed(1);
 
       const badgeEl = document.getElementById('dose-bar-badge');
-      if (m.rolling7dDose >= m.weeklyTarget * 1.25) {
+      const weekFillMain = document.getElementById('week-bar-fill-main');
+      const weekFillOver = document.getElementById('week-bar-fill-over');
+
+      const weeklyBarMax = m.weeklyTarget * 1.30;
+      const baseTickPct = (1 / 1.30) * 100; // 76.92%
+      const weekTotalPct = weeklyBarMax > 0 ? Math.min(100, (m.rolling7dDose / weeklyBarMax) * 100) : 0;
+
+      if (m.rolling7dDose >= m.weeklySurplus) {
         badgeEl.textContent = '超额巩固';
         badgeEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-medium bg-accentSky/15 text-accentSky';
+        weekFillMain.className = 'absolute inset-y-0 left-0 bg-accentEmerald transition-all duration-300';
+        weekFillMain.style.width = `${baseTickPct.toFixed(2)}%`;
+        weekFillOver.style.left = `${baseTickPct.toFixed(2)}%`;
+        weekFillOver.style.width = `${Math.max(0, weekTotalPct - baseTickPct).toFixed(2)}%`;
       } else if (m.rolling7dDose >= m.weeklyTarget) {
-        badgeEl.textContent = '底盘已稳';
+        badgeEl.textContent = '满额稳固';
         badgeEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-medium bg-accentEmerald/15 text-accentEmerald';
+        weekFillMain.className = 'absolute inset-y-0 left-0 bg-accentEmerald transition-all duration-300';
+        weekFillMain.style.width = `${baseTickPct.toFixed(2)}%`;
+        const overWidth = Math.max(0, weekTotalPct - baseTickPct);
+        weekFillOver.style.left = `${baseTickPct.toFixed(2)}%`;
+        weekFillOver.style.width = `${overWidth.toFixed(2)}%`;
+        if (overWidth === 0) {
+          weekFillMain.className = 'absolute inset-y-0 left-0 bg-accentEmerald rounded-r-full transition-all duration-300';
+        }
+      } else if (m.rolling7dDose >= m.weeklySolidFloor) {
+        badgeEl.textContent = '基本到位';
+        badgeEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-medium bg-accentEmerald/15 text-accentEmerald';
+        weekFillMain.className = 'absolute inset-y-0 left-0 bg-accentEmerald rounded-r-full transition-all duration-300';
+        weekFillMain.style.width = `${weekTotalPct.toFixed(2)}%`;
+        weekFillOver.style.width = '0%';
+      } else if (m.rolling7dDose > 0) {
+        badgeEl.textContent = '蓄力中';
+        badgeEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-medium bg-accentAmber/15 text-accentAmber';
+        weekFillMain.className = 'absolute inset-y-0 left-0 bg-accentAmber rounded-r-full transition-all duration-300';
+        weekFillMain.style.width = `${weekTotalPct.toFixed(2)}%`;
+        weekFillOver.style.width = '0%';
       } else {
         badgeEl.textContent = '蓄力中';
         badgeEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-medium bg-elevated text-textSecondary';
+        weekFillMain.style.width = '0%';
+        weekFillOver.style.width = '0%';
       }
 
-      const ratio = m.weeklyTarget > 0 ? Math.min(1, m.rolling7dDose / m.weeklyTarget) : 0;
-      const filledSegs = m.rolling7dDose > 0 ? Math.max(1, Math.round(ratio * 10)) : 0;
-      const segsHtml = [];
-      for (let i = 1; i <= 10; i++) {
-        segsHtml.push(`<div class="h-2.5 rounded-[3px] ${i <= filledSegs ? 'bg-accentEmerald' : 'bg-elevated'}"></div>`);
+      // 节奏提示行
+      const daysText = formatDaysNum(m.weeklyDays);
+      const restText = formatDaysNum(m.restDaysBudget);
+      const rhythmEl = document.getElementById('week-rhythm-hint');
+      if (m.rolling7dDose >= m.weeklyTarget) {
+        rhythmEl.textContent = `近7天已练 ${m.activeDays7d} 天 / 预设每周 ${daysText} 练（含 ${restText} 天休息）· 本周底盘已稳，余下天数自由安排`;
+      } else if (m.rolling7dDose >= m.weeklySolidFloor) {
+        const diffFull = roundDose(m.weeklyTarget - m.rolling7dDose);
+        rhythmEl.textContent = `近7天已练 ${m.activeDays7d} 天 / 每周 ${daysText} 练（含 ${restText} 天休息）· 底盘成型（${m.weekPct}%），距满额差 ${diffFull.toFixed(1)}`;
+      } else {
+        const diffFloor = roundDose(m.weeklySolidFloor - m.rolling7dDose);
+        rhythmEl.textContent = `近7天已练 ${m.activeDays7d} 天 / 预设每周 ${daysText} 练（含 ${restText} 天休息）· 距基本到位还差 ${diffFloor.toFixed(1)}`;
       }
-      document.getElementById('dose-segments').innerHTML = segsHtml.join('');
 
       document.getElementById('sum-7d-cardio').textContent = m.rolling7dCardioMin;
       document.getElementById('sum-7d-sets').textContent = m.rolling7dSets;
@@ -1393,7 +1661,7 @@ function doPost(e) {
         const stats = getActionStats(c.id);
         const subText = (stats.last && Number(stats.last.durationMin) > 0)
           ? `上次 ${stats.last.durationMin}分 · ${formatRelativeDay(stats.last.timestamp)}`
-          : (c.hint || `默认 ${c.defaultMin}分`);
+          : formatCardioManageSubtitle(c);
         return `
           <button type="button" onclick="openLoggerSheet('cardio', '${escapeAttr(c.id)}')" class="text-left p-3 rounded-xl bg-card border border-borderSubtle active:bg-elevated transition-colors">
             <div class="text-[14px] font-medium text-textPrimary truncate">${escapeHtml(c.name)}</div>
@@ -1434,7 +1702,7 @@ function doPost(e) {
       if (visibleStrength.length === 0) {
         document.getElementById('strength-grid').innerHTML = `
           <div class="col-span-2 p-4 rounded-xl bg-card border border-borderSubtle text-center text-[12px] text-textMuted">
-            已隐藏全部力量方向，可点击上方「管理项目」恢复显示。
+            已移出全部力量方向，可点击上方「管理项目」随时恢复。
           </div>
         `;
       } else {
@@ -1603,10 +1871,27 @@ function doPost(e) {
         bwInput.value = state.bodyWeight !== null ? state.bodyWeight : '';
       }
 
-      const { weeklyTarget, dailyTarget, heavyThreshold } = getDynamicThresholds(state.weeklyTarget);
-      document.getElementById('setting-target-val').textContent = weeklyTarget.toFixed(1);
+      const t = getDynamicThresholds(state.weeklyTarget, state.weeklyDays);
+      document.getElementById('setting-target-val').textContent = t.weeklyTarget.toFixed(1);
+
+      // 更新每周训练节奏分段按钮高亮
+      document.querySelectorAll('.rhythm-btn').forEach(btn => {
+        const active = Number(btn.dataset.days) === t.weeklyDays;
+        const titleEl = btn.children[0];
+        const subEl = btn.children[1];
+        if (active) {
+          btn.className = 'rhythm-btn py-2 px-1 rounded-xl bg-elevated border border-textSecondary text-center transition-colors active:opacity-75';
+          if (titleEl) titleEl.className = 'text-[12px] font-semibold text-textPrimary';
+          if (subEl) subEl.className = 'text-[10px] text-accentEmerald mt-0.5';
+        } else {
+          btn.className = 'rhythm-btn py-2 px-1 rounded-xl bg-base border border-borderSubtle text-center transition-colors active:opacity-75';
+          if (titleEl) titleEl.className = 'text-[12px] font-medium text-textSecondary';
+          if (subEl) subEl.className = 'text-[10px] text-textMuted mt-0.5';
+        }
+      });
+
       document.getElementById('setting-threshold-hint').textContent =
-        `当前自动换算：每日参考线 ${dailyTarget.toFixed(2)} · 高负荷恢复线 ${heavyThreshold.toFixed(2)}`;
+        `按每周 ${formatDaysNum(t.weeklyDays)} 练（含 ${formatDaysNum(t.restDaysBudget)} 天休息）：单日到位 ${t.dailyStandard.toFixed(2)} · 单日超额 ${t.dailyOverload.toFixed(2)} · 7天基本到位 ${t.weeklySolidFloor.toFixed(1)} / 满额 ${t.weeklyTarget.toFixed(1)} / 超额 ${t.weeklySurplus.toFixed(1)}`;
 
       const urlInput = document.getElementById('setting-webhook-url');
       if (document.activeElement !== urlInput) {
@@ -1674,7 +1959,7 @@ function doPost(e) {
       document.getElementById('log-title').textContent = item.name;
       document.getElementById('log-subtitle').textContent = isCustom
         ? (mode === 'custom_duration' ? '自定义时长项目' : '自定义次数项目')
-        : (item.hint || '');
+        : (mode === 'cardio' ? formatCardioManageSubtitle(item) : (item.hint || ''));
 
       document.getElementById('btn-logger-edit-item').classList.remove('hidden');
       document.getElementById('log-time-row').classList.add('hidden');
@@ -1880,7 +2165,7 @@ function doPost(e) {
       const note = document.getElementById('input-note').value.trim();
       const dose = calculateCurrentDraftDose();
 
-      // 编辑已有明细分支（保留原 id 原地更新，静默同步覆写表格对应行）
+      // 编辑已有明细分支（保留原 id 原地更新，静默覆写表格对应行）
       if (editingLogId) {
         const idx = state.logs.findIndex(l => l.id === editingLogId);
         if (idx === -1) {
@@ -1970,7 +2255,7 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 自定义项目添加 & 全量项目管理（编辑 / 删除 / 隐藏 / 恢复默认）
+     * 自定义项目添加 & 全量项目管理（统一「删除」按钮 + 内置可恢复）
      * ============================================================================
      */
     function openCustomItemSheet() {
@@ -2027,24 +2312,24 @@ function doPost(e) {
 
       const visibleCardio = allCardio.filter(c => !c.hidden);
       const visibleStrength = allStrength.filter(s => !s.hidden);
-      const hiddenBuiltIns = [
+      const removedBuiltIns = [
         ...allCardio.filter(c => c.hidden).map(c => ({ ...c, kind: 'cardio', tag: '有氧' })),
         ...allStrength.filter(s => s.hidden).map(s => ({ ...s, kind: 'strength', tag: '力量' }))
       ];
 
       const sections = [];
 
-      // 1. 有氧与自定义项目
+      // 1. 有氧与自定义项目（修复默认时长重复显示，统一按钮文案为「删除」）
       const cardioRows = [
         ...visibleCardio.map(c => `
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[13px] font-medium text-textPrimary truncate">${escapeHtml(c.name)}</div>
-              <div class="text-[11px] text-textMuted truncate tabular">默认 ${c.defaultMin}分 · ${escapeHtml(c.hint || '内置有氧')}</div>
+              <div class="text-[11px] text-textMuted truncate tabular">${escapeHtml(formatCardioManageSubtitle(c))}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="openEditItemSheet('cardio', '${escapeAttr(c.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-textPrimary active:opacity-70">编辑</button>
-              <button type="button" onclick="requestRemoveItem('cardio', '${escapeAttr(c.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentRed active:opacity-70">隐藏</button>
+              <button type="button" onclick="requestRemoveItem('cardio', '${escapeAttr(c.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentRed active:opacity-70">删除</button>
             </div>
           </div>
         `),
@@ -2071,7 +2356,7 @@ function doPost(e) {
         </div>
       `);
 
-      // 2. 力量发力方向
+      // 2. 力量发力方向（统一按钮文案为「删除」）
       const strengthRows = visibleStrength.map(s => `
         <div class="px-3.5 py-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -2080,7 +2365,7 @@ function doPost(e) {
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="openEditItemSheet('strength', '${escapeAttr(s.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-textPrimary active:opacity-70">编辑</button>
-            <button type="button" onclick="requestRemoveItem('strength', '${escapeAttr(s.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentRed active:opacity-70">隐藏</button>
+            <button type="button" onclick="requestRemoveItem('strength', '${escapeAttr(s.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentRed active:opacity-70">删除</button>
           </div>
         </div>
       `);
@@ -2089,28 +2374,28 @@ function doPost(e) {
         <div>
           <div class="text-[12px] font-medium text-textSecondary mb-1.5 px-0.5">力量发力方向</div>
           <div class="bg-base border border-borderSubtle rounded-xl divide-y divide-borderSubtle overflow-hidden">
-            ${strengthRows.length ? strengthRows.join('') : '<div class="px-3.5 py-3 text-[12px] text-textMuted">已全部隐藏</div>'}
+            ${strengthRows.length ? strengthRows.join('') : '<div class="px-3.5 py-3 text-[12px] text-textMuted">已全部移出</div>'}
           </div>
         </div>
       `);
 
-      // 3. 已隐藏的内置项目
-      if (hiddenBuiltIns.length > 0) {
-        const hiddenRows = hiddenBuiltIns.map(item => `
+      // 3. 已移出的内置项目（支持单条恢复）
+      if (removedBuiltIns.length > 0) {
+        const removedRows = removedBuiltIns.map(item => `
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 opacity-75">
             <div class="min-w-0">
               <div class="text-[13px] font-medium text-textSecondary truncate">${escapeHtml(item.name)}</div>
-              <div class="text-[11px] text-textMuted truncate">${item.tag} · 已隐藏</div>
+              <div class="text-[11px] text-textMuted truncate">${item.tag} · 已移出</div>
             </div>
-            <button type="button" onclick="restoreSingleHiddenItem('${escapeAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentEmerald shrink-0 active:opacity-70">恢复显示</button>
+            <button type="button" onclick="restoreSingleRemovedItem('${escapeAttr(item.id)}')" class="px-2.5 py-1 rounded-lg bg-elevated border border-borderSubtle text-[11px] font-medium text-accentEmerald shrink-0 active:opacity-70">恢复</button>
           </div>
         `);
 
         sections.push(`
           <div>
-            <div class="text-[12px] font-medium text-textMuted mb-1.5 px-0.5">已隐藏的内置项目</div>
+            <div class="text-[12px] font-medium text-textMuted mb-1.5 px-0.5">已移出的内置项目</div>
             <div class="bg-base border border-borderSubtle rounded-xl divide-y divide-borderSubtle overflow-hidden">
-              ${hiddenRows.join('')}
+              ${removedRows.join('')}
             </div>
           </div>
         `);
@@ -2142,6 +2427,9 @@ function doPost(e) {
       const defRow = document.getElementById('edit-item-default-row');
       const removeBtn = document.getElementById('btn-edit-item-remove');
 
+      // 统一底部删除按钮文案
+      removeBtn.textContent = '删除该项目';
+
       if (kind === 'cardio') {
         hintRow.classList.remove('hidden');
         document.getElementById('edit-item-hint').value = item.hint || '';
@@ -2149,19 +2437,16 @@ function doPost(e) {
         defRow.classList.remove('hidden');
         document.getElementById('edit-item-default-label').textContent = '默认时长 (分钟)';
         document.getElementById('edit-item-default-val').value = item.defaultMin || 10;
-        removeBtn.textContent = '隐藏该项目';
       } else if (kind === 'strength') {
         hintRow.classList.remove('hidden');
         document.getElementById('edit-item-hint').value = item.hint || '';
         typeRow.classList.add('hidden');
         defRow.classList.add('hidden');
-        removeBtn.textContent = '隐藏该项目';
       } else {
         hintRow.classList.add('hidden');
         typeRow.classList.remove('hidden');
         defRow.classList.remove('hidden');
         setEditCustomType(item.type === 'reps' ? 'reps' : 'duration', item.defaultVal);
-        removeBtn.textContent = '删除该项目';
       }
 
       openSheet('sheet-edit-item');
@@ -2241,11 +2526,11 @@ function doPost(e) {
 
       const isCustom = kind === 'custom';
       openConfirm(
-        isCustom ? '删除自定义项目？' : '隐藏内置项目？',
+        `删除「${itemName}」？`,
         isCustom
-          ? `确定删除「${itemName}」吗？历史训练明细与表格记录仍会完整保留。`
-          : `确定隐藏「${itemName}」吗？历史记录不会受影响，随时可在「管理项目」中恢复显示。`,
-        isCustom ? '确认删除' : '确认隐藏',
+          ? `确定删除自定义项目「${itemName}」吗？历史训练明细与表格记录仍会完整保留。`
+          : `将从主面板移出「${itemName}」，但完整保留历史记录；随时可在管理列表底部一键恢复。`,
+        '确认删除',
         'red',
         () => {
           if (isCustom) {
@@ -2256,13 +2541,13 @@ function doPost(e) {
           }
           saveState();
           renderAll();
-          showToast(isCustom ? `已删除「${itemName}」` : `已隐藏「${itemName}」`, 'sky');
+          showToast(isCustom ? `已删除「${itemName}」` : `已移出「${itemName}」`, 'sky');
           syncConfigQuietly();
         }
       );
     }
 
-    function restoreSingleHiddenItem(id) {
+    function restoreSingleRemovedItem(id) {
       if (state.itemOverrides && state.itemOverrides[id]) {
         delete state.itemOverrides[id].hidden;
         if (Object.keys(state.itemOverrides[id]).length === 0) {
@@ -2271,14 +2556,14 @@ function doPost(e) {
       }
       saveState();
       renderAll();
-      showToast('已恢复显示', 'emerald');
+      showToast('已恢复到主面板', 'emerald');
       syncConfigQuietly();
     }
 
     function requestRestoreDefaultItems() {
       openConfirm(
         '恢复默认内置项目？',
-        '将重新显示所有被隐藏的内置项目并还原其默认名称与提示（不会删除你的自定义项目及历史记录）。',
+        '将恢复所有已移出的内置项目并还原默认名称与提示（不会删除你的自定义项目及历史记录）。',
         '恢复默认',
         'emerald',
         () => {
@@ -2293,7 +2578,7 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * 体重与目标参数交互
+     * 体重、周目标与每周训练节奏交互
      * ============================================================================
      */
     function openBodyWeightModal() {
@@ -2366,6 +2651,16 @@ function doPost(e) {
       syncConfigQuietly();
     }
 
+    function setWeeklyDays(days) {
+      const valid = normalizeWeeklyDays(days);
+      if (state.weeklyDays === valid) return;
+      state.weeklyDays = valid;
+      saveState();
+      renderAll();
+      showToast(`已切换为每周 ${formatDaysNum(valid)} 练节奏`, 'emerald');
+      syncConfigQuietly();
+    }
+
     /**
      * ============================================================================
      * 删除历史记录
@@ -2393,13 +2688,14 @@ function doPost(e) {
 
     /**
      * ============================================================================
-     * Google 表格双向云同步
+     * Google 表格双向云同步（严格兼容既有表头与 Config 键值结构）
      * ============================================================================
      */
     function getSerializableConfig() {
       return {
         bodyWeight: state.bodyWeight !== null ? String(state.bodyWeight) : '',
         weeklyTarget: String(state.weeklyTarget),
+        weeklyDays: String(state.weeklyDays),
         customItems: JSON.stringify(state.customItems || []),
         itemOverrides: JSON.stringify(state.itemOverrides || {})
       };
@@ -2519,6 +2815,9 @@ function doPost(e) {
             const wt = Number(data.config.weeklyTarget);
             if (!isNaN(wt) && wt >= 1.0 && wt <= 25.0) state.weeklyTarget = wt;
           }
+          if (data.config.weeklyDays !== undefined && data.config.weeklyDays !== '') {
+            state.weeklyDays = normalizeWeeklyDays(data.config.weeklyDays);
+          }
           if (data.config.customItems) {
             try {
               const parsedCustom = JSON.parse(data.config.customItems);
@@ -2610,6 +2909,7 @@ function doPost(e) {
           state = {
             ...createDefaultState(),
             ...imported,
+            weeklyDays: normalizeWeeklyDays(imported.weeklyDays),
             webhookUrl: imported.webhookUrl || state.webhookUrl
           };
           saveState();
