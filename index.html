@@ -404,6 +404,9 @@
               从表格拉取恢复
             </button>
           </div>
+          <p class="text-[11px] text-textMuted leading-relaxed">
+            打开应用或从后台回到前台时，会自动按记录 id 合并表格：同一条以表格为准，只在手机上的记录会保留。自动合并失败则不动本地数据，也不会写回表格。
+          </p>
 
           <!-- 折叠部署步骤与 Code.gs -->
           <details class="rounded-xl bg-elevated/50 border border-borderSubtle overflow-hidden">
@@ -804,6 +807,7 @@
     </div>
   </div>
 
+  <script src="sheet-merge.js"></script>
   <script>
     /**
      * ============================================================================
@@ -815,6 +819,7 @@
     const STORAGE_KEY = 'steady_fitness_terminal_v1';
     const DAY_RESET_HOUR = 4; // 凌晨 04:00 作为自然日分界线
     const ALLOWED_WEEKLY_DAYS = [3, 3.5, 4, 5];
+    const SHEET_PULL_COOLDOWN_MS = SteadySheetMerge.SHEET_PULL_COOLDOWN_MS;
 
     // 3 个内置有氧项目
     const DEFAULT_CARDIO = [
@@ -990,6 +995,14 @@ function doPost(e) {
     let state = loadState();
     let currentTab = 'record';
     let isSyncing = false;
+    let isAutoPulling = false;
+    let lastSheetPullAt = 0;
+    let sheetPullInFlight = null;
+    let pendingSheetIds = new Set();
+    let pendingSheetCounts = new Map();
+    let pushAllInFlight = false;
+    let headerSyncFlash = '';
+    let headerSyncFlashTimer = null;
     let toastTimer = null;
     let confirmCallback = null;
 
@@ -1474,9 +1487,12 @@ function doPost(e) {
       const dotEl = document.getElementById('header-sync-dot');
       const textEl = document.getElementById('header-sync-text');
 
-      if (isSyncing) {
+      if (isSyncing || isAutoPulling) {
         dotEl.className = 'w-1.5 h-1.5 rounded-full bg-accentAmber';
         textEl.textContent = '同步中...';
+      } else if (headerSyncFlash) {
+        dotEl.className = 'w-1.5 h-1.5 rounded-full bg-accentSky';
+        textEl.textContent = headerSyncFlash;
       } else if (state.webhookUrl && state.webhookUrl.trim()) {
         dotEl.className = 'w-1.5 h-1.5 rounded-full bg-accentEmerald';
         textEl.textContent = '表格已连';
@@ -2208,7 +2224,7 @@ function doPost(e) {
         showToast(`已更新 ${updatedLog.actionName}（+${dose.toFixed(2)} 剂量）`, 'emerald');
 
         if (state.webhookUrl && state.webhookUrl.trim()) {
-          sendSheetPost({ action: 'add', log: updatedLog }, true);
+          sendLogToSheet({ action: 'add', log: updatedLog }, updatedLog.id);
         }
         return;
       }
@@ -2249,7 +2265,7 @@ function doPost(e) {
       showToast(`已记录 ${log.actionName}（+${dose.toFixed(2)} 剂量）`, 'emerald');
 
       if (state.webhookUrl && state.webhookUrl.trim()) {
-        sendSheetPost({ action: 'add', log: log }, true);
+        sendLogToSheet({ action: 'add', log: log }, log.id);
       }
     }
 
@@ -2680,7 +2696,7 @@ function doPost(e) {
           renderAll();
           showToast('记录已删除', 'sky');
           if (state.webhookUrl && state.webhookUrl.trim()) {
-            sendSheetPost({ action: 'delete', id: id }, true);
+            sendLogToSheet({ action: 'delete', id: id }, id);
           }
         }
       );
@@ -2745,103 +2761,210 @@ function doPost(e) {
       }
     }
 
+    function sendLogToSheet(payload, id) {
+      const idStr = String(id);
+      pendingSheetCounts.set(idStr, (pendingSheetCounts.get(idStr) || 0) + 1);
+      pendingSheetIds.add(idStr);
+      return sendSheetPost(payload, true).finally(() => {
+        const left = (pendingSheetCounts.get(idStr) || 1) - 1;
+        if (left <= 0) {
+          pendingSheetCounts.delete(idStr);
+          pendingSheetIds.delete(idStr);
+        } else {
+          pendingSheetCounts.set(idStr, left);
+        }
+      });
+    }
+
+    function flashHeaderSync(text) {
+      headerSyncFlash = text;
+      if (headerSyncFlashTimer) clearTimeout(headerSyncFlashTimer);
+      headerSyncFlashTimer = setTimeout(() => {
+        headerSyncFlash = '';
+        headerSyncFlashTimer = null;
+        renderHeader();
+      }, 2200);
+    }
+
+    function sheetGetUrl(url) {
+      const join = url.includes('?') ? '&' : '?';
+      return `${url}${join}_=${Date.now()}`;
+    }
+
+    // 与原先手动拉取相同的 Config 字段规则，不新增键。
+    function applyPulledConfig(config) {
+      if (!config || typeof config !== 'object') return false;
+      const before = JSON.stringify(getSerializableConfig());
+      if (config.bodyWeight !== undefined && config.bodyWeight !== '') {
+        const bw = Number(config.bodyWeight);
+        if (!isNaN(bw) && bw >= 20) state.bodyWeight = bw;
+      }
+      if (config.weeklyTarget !== undefined && config.weeklyTarget !== '') {
+        const wt = Number(config.weeklyTarget);
+        if (!isNaN(wt) && wt >= 1.0 && wt <= 25.0) state.weeklyTarget = wt;
+      }
+      if (config.weeklyDays !== undefined && config.weeklyDays !== '') {
+        state.weeklyDays = normalizeWeeklyDays(config.weeklyDays);
+      }
+      if (config.customItems) {
+        try {
+          const parsedCustom = JSON.parse(config.customItems);
+          if (Array.isArray(parsedCustom)) state.customItems = parsedCustom;
+        } catch (e) {}
+      }
+      if (config.itemOverrides) {
+        try {
+          const parsedOverrides = JSON.parse(config.itemOverrides);
+          if (parsedOverrides && typeof parsedOverrides === 'object' && !Array.isArray(parsedOverrides)) {
+            state.itemOverrides = parsedOverrides;
+          }
+        } catch (e) {}
+      }
+      return JSON.stringify(getSerializableConfig()) !== before;
+    }
+
     async function pushAllToSheet() {
       const btn = document.getElementById('btn-push-sheet');
       btn.disabled = true;
-      const ok = await sendSheetPost({
-        action: 'syncAll',
-        logs: state.logs,
-        config: getSerializableConfig()
-      }, false);
-      btn.disabled = false;
+      pushAllInFlight = true;
+      let ok = false;
+      try {
+        ok = await sendSheetPost({
+          action: 'syncAll',
+          logs: state.logs,
+          config: getSerializableConfig()
+        }, false);
+      } finally {
+        pushAllInFlight = false;
+        btn.disabled = false;
+      }
       if (ok) {
         showToast(`已将 ${state.logs.length} 条记录与参数同步至表格`, 'emerald');
       }
     }
 
-    async function pullFromSheet() {
-      const url = (state.webhookUrl || '').trim();
-      if (!url) {
-        showToast('请先填入并保存 Apps Script 链接', 'amber');
-        return;
-      }
-
-      const btn = document.getElementById('btn-pull-sheet');
-      btn.disabled = true;
-      isSyncing = true;
-      renderHeader();
-
+    // 只读 GET。合并进本地后保存，不调用推送，也不整表覆盖。
+    async function fetchAndMergeSheet(url, snapshotLogs, snapshotConfig, pendingAtStart, pushAtStart) {
       try {
-        const res = await fetch(url, { method: 'GET' });
+        const res = await fetch(sheetGetUrl(url), { method: 'GET', cache: 'no-store' });
         const data = await res.json();
         if (!data || data.status !== 'ok' || !Array.isArray(data.logs)) {
-          throw new Error('返回数据格式无效');
+          return { ok: false };
         }
 
-        const map = new Map(state.logs.map(l => [String(l.id), l]));
-        let added = 0;
-
-        data.logs.forEach(row => {
-          if (!row.id) return;
-          const idStr = String(row.id);
-          if (!map.has(idStr)) added++;
-          map.set(idStr, {
-            id: idStr,
-            timestamp: Number(row.timestamp) || Date.parse(row.dateStr) || Date.now(),
-            dateStr: String(row.dateStr || ''),
-            category: String(row.category || 'strength'),
-            actionId: String(row.actionId || ''),
-            actionName: String(row.actionName || '记录'),
-            isBodyweight: row.isBodyweight === true || row.isBodyweight === 'true' || row.isBodyweight === 'TRUE',
-            weightKg: row.weightKg !== '' && row.weightKg !== null ? Number(row.weightKg) : '',
-            reps: row.reps !== '' && row.reps !== null ? Number(row.reps) : '',
-            sets: row.sets !== '' && row.sets !== null ? Number(row.sets) : '',
-            durationMin: row.durationMin !== '' && row.durationMin !== null ? Number(row.durationMin) : '',
-            bodyWeightSnap: row.bodyWeightSnap !== '' && row.bodyWeightSnap !== null ? Number(row.bodyWeightSnap) : '',
-            effort: String(row.effort || ''),
-            dose: Number(row.dose) || 0,
-            note: String(row.note || '')
+        const keep = SteadySheetMerge.idsToKeepLocal(snapshotLogs, state.logs);
+        pendingAtStart.forEach(id => keep.add(id));
+        pendingSheetIds.forEach(id => keep.add(id));
+        if (pushAtStart || pushAllInFlight) {
+          state.logs.forEach(log => {
+            if (log && log.id != null && log.id !== '') keep.add(String(log.id));
           });
-        });
-
-        state.logs = Array.from(map.values()).sort((a, b) => b.timestamp - a.timestamp);
-
-        if (data.config && typeof data.config === 'object') {
-          if (data.config.bodyWeight !== undefined && data.config.bodyWeight !== '') {
-            const bw = Number(data.config.bodyWeight);
-            if (!isNaN(bw) && bw >= 20) state.bodyWeight = bw;
-          }
-          if (data.config.weeklyTarget !== undefined && data.config.weeklyTarget !== '') {
-            const wt = Number(data.config.weeklyTarget);
-            if (!isNaN(wt) && wt >= 1.0 && wt <= 25.0) state.weeklyTarget = wt;
-          }
-          if (data.config.weeklyDays !== undefined && data.config.weeklyDays !== '') {
-            state.weeklyDays = normalizeWeeklyDays(data.config.weeklyDays);
-          }
-          if (data.config.customItems) {
-            try {
-              const parsedCustom = JSON.parse(data.config.customItems);
-              if (Array.isArray(parsedCustom)) state.customItems = parsedCustom;
-            } catch (e) {}
-          }
-          if (data.config.itemOverrides) {
-            try {
-              const parsedOverrides = JSON.parse(data.config.itemOverrides);
-              if (parsedOverrides && typeof parsedOverrides === 'object' && !Array.isArray(parsedOverrides)) {
-                state.itemOverrides = parsedOverrides;
-              }
-            } catch (e) {}
-          }
         }
 
-        saveState();
-        renderAll();
-        showToast(`拉取完成（新增 ${added} 条，共 ${state.logs.length} 条）`, 'emerald');
+        const merged = SteadySheetMerge.mergeLogsById(state.logs, data.logs, keep);
+        const logsChanged = merged.logs.length !== state.logs.length
+          || merged.logs.some((log, index) => log !== state.logs[index]);
+
+        let configChanged = false;
+        if (JSON.stringify(getSerializableConfig()) === snapshotConfig) {
+          configChanged = applyPulledConfig(data.config);
+        }
+        if (logsChanged) state.logs = merged.logs;
+        if (logsChanged || configChanged) {
+          saveState();
+          renderAll();
+        }
+        return {
+          ok: true,
+          added: merged.added,
+          overwritten: merged.overwritten,
+          configChanged
+        };
       } catch (err) {
-        showToast('拉取失败，请检查表格部署权限与网址', 'red');
+        return { ok: false };
+      }
+    }
+
+    async function joinSheetPull() {
+      const btn = document.getElementById('btn-pull-sheet');
+      if (btn) btn.disabled = true;
+      try {
+        const result = await sheetPullInFlight;
+        if (result && result.ok) {
+          showToast(`拉取完成（新增 ${result.added} 条，共 ${state.logs.length} 条）`, 'emerald');
+        } else {
+          showToast('拉取失败，请检查表格部署权限与网址', 'red');
+        }
+        return result;
       } finally {
-        btn.disabled = false;
-        isSyncing = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function pullFromSheet(options) {
+      const silent = !!(options && options.silent);
+      const url = (state.webhookUrl || '').trim();
+
+      if (silent) {
+        if (!SteadySheetMerge.shouldAutoPull({
+          now: Date.now(),
+          lastPullAt: lastSheetPullAt,
+          inFlight: !!sheetPullInFlight,
+          hasUrl: !!url,
+          cooldownMs: SHEET_PULL_COOLDOWN_MS
+        })) {
+          return { ok: false, reason: 'skipped' };
+        }
+      } else if (!url) {
+        showToast('请先填入并保存 Apps Script 链接', 'amber');
+        return { ok: false, reason: 'no-url' };
+      } else if (sheetPullInFlight) {
+        return joinSheetPull();
+      }
+
+      const snapshotLogs = state.logs.map(log => ({ ...log }));
+      const snapshotConfig = JSON.stringify(getSerializableConfig());
+      const pendingAtStart = new Set(pendingSheetIds);
+      const pushAtStart = pushAllInFlight;
+      const btn = silent ? null : document.getElementById('btn-pull-sheet');
+      if (!silent) {
+        headerSyncFlash = '';
+        if (headerSyncFlashTimer) {
+          clearTimeout(headerSyncFlashTimer);
+          headerSyncFlashTimer = null;
+        }
+      }
+
+      if (silent) isAutoPulling = true;
+      else {
+        isSyncing = true;
+        if (btn) btn.disabled = true;
+      }
+      renderHeader();
+
+      const run = fetchAndMergeSheet(url, snapshotLogs, snapshotConfig, pendingAtStart, pushAtStart);
+      sheetPullInFlight = run;
+      lastSheetPullAt = Date.now();
+
+      try {
+        const result = await run;
+        if (!silent) {
+          if (result && result.ok) {
+            showToast(`拉取完成（新增 ${result.added} 条，共 ${state.logs.length} 条）`, 'emerald');
+          } else {
+            showToast('拉取失败，请检查表格部署权限与网址', 'red');
+          }
+        } else if (result && result.ok && result.added > 0) {
+          flashHeaderSync(`并入${result.added}条`);
+        }
+        return result;
+      } finally {
+        if (sheetPullInFlight === run) sheetPullInFlight = null;
+        if (silent) isAutoPulling = false;
+        else {
+          isSyncing = false;
+          if (btn) btn.disabled = false;
+        }
         renderHeader();
       }
     }
@@ -3077,10 +3200,24 @@ function doPost(e) {
         .replace(/"/g, '&quot;');
     }
 
-    // 启动初始化
+    // 启动初始化。完整打开会走 DOMContentLoaded；从后台回到前台走 visibilitychange。
+    // iOS 主屏幕从往返缓存恢复时不重复触发 DOMContentLoaded，靠 pageshow 再拉一次。
+    function scheduleAutoPull() {
+      pullFromSheet({ silent: true });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('code-gs-block').textContent = APPS_SCRIPT_CODE;
       renderAll();
+      scheduleAutoPull();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') scheduleAutoPull();
+    });
+
+    window.addEventListener('pageshow', () => {
+      if (document.visibilityState === 'visible') scheduleAutoPull();
     });
   </script>
 </body>
